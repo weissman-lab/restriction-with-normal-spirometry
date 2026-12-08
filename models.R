@@ -4,7 +4,7 @@
 
 data <- pfts %>%
   filter (fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645)
-
+  
 model_cough <- get_model (data, "cough")
 model_dyspnea <- get_model (data, "dyspnea")
 model_wheeze <- get_model (data, "wheeze")
@@ -24,7 +24,122 @@ model_ed <- get_model_ph (data, "ed")
 model_death <- get_model_ph (data, "death")
 
 ################################################################################
-## Subgroups
+## Unadjusted
+################################################################################
+
+model_cough_unadjusted <- get_model_unadjusted (data, "cough")
+model_dyspnea_unadjusted <- get_model_unadjusted (data, "dyspnea")
+model_wheeze_unadjusted <- get_model_unadjusted (data, "wheeze")
+model_asthma_unadjusted <- get_model_unadjusted (data, "asthma")
+model_bronchiectasis_unadjusted <- get_model_unadjusted (data, "bronchiectasis")
+model_chest_wall_unadjusted <- get_model_unadjusted (data, "chest_wall")
+model_copd_unadjusted <- get_model_unadjusted (data, "copd")
+model_ild_unadjusted <- get_model_unadjusted (data, "ild")
+model_neuromuscular_unadjusted <- get_model_unadjusted (data, "neuromuscular")
+model_emphysema_unadjusted <- get_model_unadjusted (data, "emphysema")
+model_honeycombing_unadjusted <- get_model_unadjusted (data, "honeycombing")
+model_reticulation_unadjusted <- get_model_unadjusted (data, "reticulation")
+model_thickening_unadjusted <- get_model_unadjusted (data, "thickening")
+model_traction_unadjusted <- get_model_unadjusted (data, "traction")
+
+model_ed_unadjusted <- get_model_ph_unadjusted (data, "ed")
+model_death_unadjusted <- get_model_ph_unadjusted (data, "death")
+
+################################################################################
+## Include only the first PFT for each patient
+################################################################################
+
+data <- pfts %>%
+  group_by (mrn) %>%
+  slice_min (order_by = date, n = 1, with_ties = FALSE) %>%
+  ungroup () %>%
+  filter (
+    fvc_z_score >= -1.645,
+    fev1_fvc_z_score >= -1.645
+  )
+  
+model_cough_first <- get_model (data, "cough")
+model_dyspnea_first <- get_model (data, "dyspnea")
+model_wheeze_first <- get_model (data, "wheeze")
+model_asthma_first <- get_model (data, "asthma")
+model_bronchiectasis_first <- get_model (data, "bronchiectasis")
+model_chest_wall_first <- get_model (data, "chest_wall")
+model_copd_first <- get_model (data, "copd")
+model_ild_first <- get_model (data, "ild")
+model_neuromuscular_first <- get_model (data, "neuromuscular")
+model_emphysema_first <- get_model (data, "emphysema")
+model_honeycombing_first <- get_model (data, "honeycombing")
+model_reticulation_first <- get_model (data, "reticulation")
+model_thickening_first <- get_model (data, "thickening")
+model_traction_first <- get_model (data, "traction")
+
+model_ed_first <- get_model_ph (data, "ed")
+model_death_first <- get_model_ph (data, "death")
+
+################################################################################
+## Include only the last PFT for each patient
+################################################################################
+
+data <- pfts %>%
+  group_by (mrn) %>%
+  slice_max (order_by = date, n = 1, with_ties = FALSE) %>%
+  ungroup () %>%
+  filter (
+    fvc_z_score >= -1.645,
+    fev1_fvc_z_score >= -1.645
+  )
+  
+model_cough_last <- get_model (data, "cough")
+model_dyspnea_last <- get_model (data, "dyspnea")
+model_wheeze_last <- get_model (data, "wheeze")
+model_asthma_last <- get_model (data, "asthma")
+model_bronchiectasis_last <- get_model (data, "bronchiectasis")
+model_chest_wall_last <- get_model (data, "chest_wall")
+model_copd_last <- get_model (data, "copd")
+model_ild_last <- get_model (data, "ild")
+model_neuromuscular_last <- get_model (data, "neuromuscular")
+model_emphysema_last <- get_model (data, "emphysema")
+model_honeycombing_last <- get_model (data, "honeycombing")
+model_reticulation_last <- get_model (data, "reticulation")
+model_thickening_last <- get_model (data, "thickening")
+model_traction_last <- get_model (data, "traction")
+
+model_ed_last <- get_model_ph (data, "ed")
+model_death_last <- get_model_ph (data, "death")
+
+################################################################################
+## Include a single random PFT for each patient
+################################################################################
+
+data <- pfts %>%
+  group_by (mrn) %>%
+  slice_sample (n = 1) %>%
+  ungroup () %>%
+  filter (
+    fvc_z_score >= -1.645,
+    fev1_fvc_z_score >= -1.645
+  )
+  
+model_cough_random <- get_model (data, "cough")
+model_dyspnea_random <- get_model (data, "dyspnea")
+model_wheeze_random <- get_model (data, "wheeze")
+model_asthma_random <- get_model (data, "asthma")
+model_bronchiectasis_random <- get_model (data, "bronchiectasis")
+model_chest_wall_random <- get_model (data, "chest_wall")
+model_copd_random <- get_model (data, "copd")
+model_ild_random <- get_model (data, "ild")
+model_neuromuscular_random <- get_model (data, "neuromuscular")
+model_emphysema_random <- get_model (data, "emphysema")
+model_honeycombing_random <- get_model (data, "honeycombing")
+model_reticulation_random <- get_model (data, "reticulation")
+model_thickening_random <- get_model (data, "thickening")
+model_traction_random <- get_model (data, "traction")
+
+model_ed_random <- get_model_ph (data, "ed")
+model_death_random <- get_model_ph (data, "death")
+
+################################################################################
+## Models by subgroup
 ################################################################################
 
 #### Sex ####

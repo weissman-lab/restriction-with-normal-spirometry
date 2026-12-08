@@ -91,6 +91,8 @@ ggsave ("../figures/figure-2.png", dpi = 1200, width = 20, height = 10, units = 
 ## Figure 3
 ################################################################################
 
+#### Figure 3a ####
+
 data <- tibble(
   outcome = c (
     "",
@@ -102,8 +104,8 @@ data <- tibble(
       "Asthma",
       "Bronchiectasis",
       "Chest Wall Disorder",
-      "Chronic Obstructive Pulmonary Disease",
-      "Interstitial Lung Disease",
+      "COPD",
+      "ILD",
       "Neuromuscular Disorder",
     "Computed Tomography Findings",
       "Bronchial Wall Thickening",
@@ -246,14 +248,14 @@ plot <- ggplot (data) +
     color = "black"
   ) +
   scale_x_log10 (
-    limits = c(0.45, 5.05),
+    limits = c(0.40, 5.5),
     breaks = c(0.5, 1, 2, 4),
     labels = c("0.5", "1.0", "2.0", "4.0")
   ) +
   annotate(
     "text",
     x = 0.95,
-    y = 18,
+    y = 18.05,
     label = "Less Likely",
     size = 2, color = "black", hjust = 1
   ) +
@@ -267,7 +269,7 @@ plot <- ggplot (data) +
   annotate(
     "text",
     x = 1.05,
-    y = 18,
+    y = 18.05,
     label = "More Likely",
     size = 2, color = "black", hjust = 0
   ) +
@@ -307,17 +309,15 @@ plot <- ggplot (data) +
 
 label + estimate + plot + plot_layout (widths = c(0.80, 0.75, 1))
 
-ggsave ("../figures/figure-3.png", dpi = 1200, height = 10, width = 20, units = "cm")
+ggsave ("../figures/figure-3a.png", dpi = 300, height = 10, width = 18, units = "cm")
 
-################################################################################
-## Figure 4
-################################################################################
+#### Figure 3b ####
 
 data <- tibble(
   outcome = c (
     "",
     "Event",
-    "Emergency Department Visit with Respiratory Complaint",
+    "ED Visit with Respiratory Complaint",
     "Death from Any Cause"
   ),
   estimate = rep (NA, 4),
@@ -402,39 +402,40 @@ plot <- ggplot (data) +
     color = "black"
   ) +
   scale_x_log10 (
-    limits = c(0.45, 2.05),
-    breaks = c(0.5, 1, 2),
-    labels = c("0.5", "1.0", "2.0")
+    limits = c(0.40, 5.5),
+    breaks = c(0.5, 1, 2, 4),
+    labels = c("0.5", "1.0", "2.0", "4.0")
   ) +
   scale_y_continuous (limits = c (0.2, 2.6), expand = c(0, 0)) + 
   labs (x = "Adjusted Hazard Ratio", y = NULL, title = "") +
   annotate(
     "text",
     x = 0.95,
-    y = 2.4,
+    y = 2.50,
     label = "Longer Time to Event",
     size = 2, color = "black", hjust = 1
   ) +
   annotate(
     "text",
     x = 0.95,
-    y = 2.2,
+    y = 2.25,
     label = "with Restriction",
     size = 2, color = "black", hjust = 1
   ) +    
   annotate(
     "text",
     x = 1.05,
-    y = 2.4,
+    y = 2.50,
     label = "Shorter Time to Event",
     size = 2, color = "black", hjust = 0
   ) +
   annotate(
     "text",
     x = 1.05,
-    y = 2.2,
+    y = 2.25,
     label = "with Restriction",
-    size = 2, color = "black", hjust = 0
+    size = 2, color = "black", hjust = 0,
+    family = "Arial"
   ) +  
   annotate(
     "segment",
@@ -463,21 +464,31 @@ plot <- ggplot (data) +
     text = element_text (family = "arial")
   )
 
-label + estimate + plot + plot_layout (widths = c(1.25, 0.75, 0.8))
+label + estimate + plot + plot_layout (widths = c(0.80, 0.75, 1))
 
-ggsave (
-  "../figures/figure-4.png",
-  dpi = 1200,
-  height = 4,
-  width = 20,
-  units = "cm"
+ggsave ("../figures/figure-3b.png", dpi = 300, height = 3.75, width = 18, units = "cm")
+
+figure_3a <- image_read ("../figures/figure-3a.png")
+figure_3b <- image_read ("../figures/figure-3b.png")
+
+figure_3a <- image_annotate (
+  figure_3a, "A", size = 40, font = "Arial", weight = 700, location = "+10+10"
 )
 
+figure_3b <- image_annotate (
+  figure_3b, "B", size = 40, font = "Arial", weight = 700, location = "+10+10"
+)
+
+# Stack vertically
+figure_3 <- image_append (c(figure_3a, figure_3b), stack = TRUE)
+
+image_write (figure_3, "../figures/figure-3.png")
+
 ################################################################################
-## Figure 5
+## Figure 4
 ################################################################################
 
-# Figure 5a
+# Figure 4a
 
 mrns <- pfts %>%
   arrange (date) %>%
@@ -675,7 +686,7 @@ figure_a <- ggplot (data,
     )
   )
 
-#Figure 5b
+#Figure 4b
 
 data_1 <- pfts %>%
   group_by (mrn) %>%
@@ -1088,7 +1099,7 @@ figure_b <- ggplot () +
 
 figure_a / figure_b + plot_annotation (tag_levels = "A")
 
-ggsave ("../figures/figure-5.png", dpi = 1200, width = 28, height = 46, units = "cm")
+ggsave ("../figures/figure-4.png", dpi = 1200, width = 28, height = 46, units = "cm")
 
 ################################################################################
 ## e-Figure 1 - Flow Diagram

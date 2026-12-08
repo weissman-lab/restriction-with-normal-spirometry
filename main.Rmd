@@ -6,7 +6,7 @@ date: "2025-02-19"
 
 ```{r}
 
-set.seed (1731103741)
+set.seed (1688)
 
 source ("dependencies.R")
 source ("definitions.R")

@@ -327,27 +327,6 @@ icd_neuromuscular <- c (
   
 )
 
-icd_ph <- c (
-  
-  "I27", # 	 Other pulmonary heart diseases 
-  "I27.0", # 	 Primary pulmonary hypertension 
-  "I27.1", # 	 Kyphoscoliotic heart disease 
-  "I27.2", # 	 Other secondary pulmonary hypertension 
-  "I27.20", # 	 Pulmonary hypertension, unspecified 
-  "I27.21", # 	 Secondary pulmonary arterial hypertension 
-  "I27.22", # 	 Pulmonary hypertension due to left heart disease 
-  "I27.23", # 	 Pulmonary hypertension due to lung diseases and hypoxia 
-  "I27.24", # 	 Chronic thromboembolic pulmonary hypertension 
-  "I27.29", # 	 Other secondary pulmonary hypertension 
-  "I27.8", # 	 Other specified pulmonary heart diseases 
-  "I27.81", # 	 Cor pulmonale (chronic) 
-  "I27.82", # 	 Chronic pulmonary embolism 
-  "I27.83", # 	 Eisenmenger's syndrome 
-  "I27.89", # 	 Other specified pulmonary heart diseases 
-  "I27.9" # 	 Pulmonary heart disease, unspecified   
-  
-)
-
 interpretation_copd <- list (
   bronchial_wall_thick = "(?i)bronchial wall thick|peribronchial thicken|bronchial wall thicken",
   bullous = "(?i)bulla|bullae|bullous",
@@ -464,14 +443,4 @@ nlp_neuromuscular <- c (
   "myotonia",
   "myotonic",
   "progressive bulbar palsy"
-)
-
-nlp_ph <- c (
-  "chronic thromboembolic disease",
-  "cor pulmonale",
-  "cteph",
-  "eisenmenger",
-  "pulmonary arterial hypertension",
-  "pulmonary hypertension",
-  "pulmonary vascular disease"
 )

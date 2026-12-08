@@ -1,3 +1,29 @@
+get_ci <- function (data, outcome) {
+  
+  regression <- reformulate ("1", response = outcome) 
+  
+  model <- data %>% 
+    arrange (mrn) %>%
+    geeglm (
+      regression,
+      id = mrn,
+      family = binomial,
+      data = .,
+      corstr = "exchangeable"
+    ) %>% 
+    tidy (conf.int = TRUE)
+  
+  return (
+    
+    list (
+      estimate = plogis (model$estimate),
+      conf.int = plogis (c (model$conf.low, model$conf.high))
+    )
+  
+  )
+  
+}
+
 get_diagnosis_percentage <- function (data, diagnosis, type, year) {
   
   numerator <- data %>% 
@@ -52,10 +78,145 @@ get_model <- function (data, outcome) {
   formula <- reformulate (termlabels = predictors, response = outcome)
   
   model <- tidy (
+    geeglm (
+      formula = formula,
+      family = binomial (),
+      data = data,
+      id = mrn,
+      corstr = "independence"
+    ), conf.int = TRUE, exponentiate = TRUE
+  )
+
+  return (model)
+
+}
+
+get_model_lr <- function (data, outcome) {
+
+  predictors <- c (
+    "restriction",
+    "age",
+    "sex",
+    "height",
+    "fev1_z_score",
+    "fvc_z_score",
+    "fev1_fvc_z_score"
+  )
+  
+  predictors <- predictors [sapply (predictors, function(p) {
+    col <- data[[p]]
+    !is.factor(col) || nlevels (droplevels (col)) >= 2
+  })]  
+
+  formula <- reformulate (termlabels = predictors, response = outcome)
+  
+  model <- tidy(
     glm (
       formula = formula,
-      family = "binomial",
+      family = binomial(),
       data = data
+    ),
+    conf.int = TRUE,
+    exponentiate = TRUE
+  )
+
+  return (model)
+
+}
+
+get_model_lr_unadjusted <- function (data, outcome) {
+
+  predictors <- c (
+    "restriction"
+  )
+  
+  predictors <- predictors [sapply (predictors, function(p) {
+    col <- data[[p]]
+    !is.factor(col) || nlevels (droplevels (col)) >= 2
+  })]  
+
+  formula <- reformulate (termlabels = predictors, response = outcome)
+  
+  model <- tidy(
+    glm (
+      formula = formula,
+      family = binomial(),
+      data = data
+    ),
+    conf.int = TRUE,
+    exponentiate = TRUE
+  )
+
+  return (model)
+
+}
+
+get_result_imputed <- function (data, outcome) {
+  
+  exposure <- "restriction"
+  
+  covariates <- c (
+    "age",
+    "sex",
+    "height",
+    "fev1_z_score",
+    "fvc_z_score",
+    "fev1_fvc_z_score"
+  )
+
+  regression <- reformulate (c (exposure, covariates), response = outcome)
+  
+  model_imputed <- lapply(data_imputed, function(d) {
+    geeglm(
+      regression,
+      family = binomial(),
+      data = d,
+      id = mrn,
+      corstr = "independence"
+    )
+  })  
+  
+  model_pooled <- MIcombine (lapply (model_imputed, coef), lapply(model_imputed, vcov))
+
+  model_summary <- summary (model_pooled)
+  
+  estimate <- exp (model_summary [[2, 1]])
+  lower <- exp (model_summary [[2, 3]])
+  upper <- exp (model_summary [[2, 4]])
+  
+  estimate <- sprintf ("%.2f", estimate)
+  lower <- sprintf ("%.2f", lower)
+  upper <- sprintf ("%.2f", upper)
+  
+  result <- paste (
+    estimate, " (", lower, "--", upper, ")",
+    sep = ""
+  )
+  
+  return (result)
+  
+}
+
+get_model_unadjusted <- function (data, outcome) {
+
+  predictors <- c (
+    "restriction"
+  )
+  
+  predictors <- predictors [sapply (predictors, function(p) {
+    col <- data[[p]]
+    !is.factor(col) || nlevels (droplevels (col)) >= 2
+  })]  
+
+  formula <- reformulate (termlabels = predictors, response = outcome)
+  
+  model <- tidy (
+    geeglm (
+      formula = formula,
+      family = binomial (),
+      data = data,
+      id = mrn,
+      corstr = "independence"
     ), conf.int = TRUE, exponentiate = TRUE
   )
 
@@ -81,12 +242,14 @@ get_model_restriction <- function (data, outcome) {
   formula <- reformulate (termlabels = predictors, response = outcome)
   
   model <- tidy (
-    glm (
+    geeglm (
       formula = formula,
-      family = "binomial",
-      data = data
+      family = binomial(),
+      data = data,
+      id = mrn,
+      corstr = "independence"
     ), conf.int = TRUE, exponentiate = TRUE
-  )
+  )  
 
   return (model)
 
@@ -112,18 +275,152 @@ get_model_specific <- function (data, outcome) {
   formula <- reformulate (termlabels = predictors, response = outcome)
   
   model <- tidy (
-    glm (
+    geeglm (
       formula = formula,
-      family = "binomial",
-      data = data
+      family = binomial(),
+      data = data,
+      id = mrn,
+      corstr = "independence"
     ), conf.int = TRUE, exponentiate = TRUE
-  )
-
+  )  
+  
   return (model)
 
 }
 
-get_model_ph <- function (data, outcome) {
+get_model_ph <- function(data, outcome) {
+
+  if (outcome == "ed") {
+
+    data <- data %>%
+      filter(
+        fev1_fvc_z_score >= -1.645,
+        fvc_z_score >= -1.645
+      ) %>%
+      mutate(
+        event = case_when(
+          !is.na(date_ed) ~ 1,
+          dead == 1 ~ 2,
+          TRUE ~ 0
+        ),
+        time = case_when(
+          event == 1 ~ interval(date, date_ed) %/% months(1),
+          TRUE ~ interval(date, date_last) %/% months(1)
+        )
+      ) %>%
+      select(
+        mrn,
+        age,
+        sex,
+        height,
+        fev1_z_score,
+        fvc_z_score,
+        fev1_fvc_z_score,
+        restriction,
+        event,
+        time
+      ) %>%
+      drop_na() %>%
+      mutate(time = pmax(time, 0))
+
+    predictors <- c(
+      "restriction",
+      "age",
+      "sex",
+      "height",
+      "fev1_z_score",
+      "fvc_z_score",
+      "fev1_fvc_z_score"
+    )
+
+    predictors <- predictors[sapply(predictors, function(p) {
+      col <- data[[p]]
+      !is.factor(col) || nlevels(droplevels(col)) >= 2
+    })]
+
+    formula <- reformulate(
+      termlabels = predictors,
+      response = "Surv(time, event == 1)"
+    )
+
+    model <- tidy(
+      coxph(
+        formula,
+        data = data,
+        cluster = mrn,
+        robust = TRUE,
+        x = TRUE
+      ),
+      conf.int = TRUE,
+      exponentiate = TRUE
+    )
+  }
+
+
+  if (outcome == "death") {
+
+    data <- data %>%
+      filter(
+        fev1_fvc_z_score >= -1.645,
+        fvc_z_score >= -1.645
+      ) %>%
+      mutate(
+        time = interval(date, date_last) %/% months(1)
+      ) %>%
+      filter(time > 0) %>%
+      select(
+        mrn,
+        age,
+        sex,
+        height,
+        race,
+        fev1_z_score,
+        fvc_z_score,
+        fev1_fvc_z_score,
+        restriction,
+        event = dead,
+        time
+      ) %>%
+      drop_na()
+
+    predictors <- c(
+      "restriction",
+      "age",
+      "sex",
+      "height",
+      "fev1_z_score",
+      "fvc_z_score",
+      "fev1_fvc_z_score"
+    )
+
+    predictors <- predictors[sapply(predictors, function(p) {
+      col <- data[[p]]
+      !is.factor(col) || nlevels(droplevels(col)) >= 2
+    })]
+
+    formula <- reformulate(
+      termlabels = predictors,
+      response = "Surv(time, event)"
+    )
+
+    model <- tidy(
+      coxph(
+        formula,
+        data = data,
+        cluster = mrn,
+        robust = TRUE,
+        x = TRUE
+      ),
+      conf.int = TRUE,
+      exponentiate = TRUE
+    )
+  }
+
+  return (model)
+  
+}
+
+get_model_ph_unadjusted  <- function (data, outcome) {
   
   if (outcome == "ed") {
   
@@ -139,6 +436,7 @@ get_model_ph <- function (data, outcome) {
         TRUE ~ interval (date, date_last) %/% months (1))
       ) %>% 
       select (
+        mrn,          # retain for clustering
         age,
         sex,
         height,
@@ -151,15 +449,9 @@ get_model_ph <- function (data, outcome) {
       ) %>% 
       drop_na () %>% 
       mutate (time = pmax (time, 0))
-
+    
     predictors <- c (
-      "restriction",
-      "age",
-      "sex",
-      "height",
-      "fev1_z_score",
-      "fvc_z_score",
-      "fev1_fvc_z_score"
+      "restriction"
     )
     
     predictors <- predictors [sapply (predictors, function(p) {
@@ -168,7 +460,7 @@ get_model_ph <- function (data, outcome) {
     })]
     
     formula <- reformulate(
-      termlabels = predictors,
+      termlabels = c(predictors, "cluster(mrn)"),  # add clustering
       response = "Hist(time, event)"
     )
     
@@ -189,28 +481,23 @@ get_model_ph <- function (data, outcome) {
       filter (fev1_fvc_z_score >= -1.645 & fvc_z_score >= -1.645) %>%
       mutate (time = interval (date, date_last) %/% months (1)) %>%
       filter (time > 0) %>%
-    select (
-      age,
-      sex,
-      height,
-      race,
-      fev1_z_score,
-      fvc_z_score,
-      fev1_fvc_z_score,
-      restriction,
-      event = dead,
-      time
-    ) %>% 
-    drop_na ()
+      select (
+        mrn,          # retain for clustering
+        age,
+        sex,
+        height,
+        race,
+        fev1_z_score,
+        fvc_z_score,
+        fev1_fvc_z_score,
+        restriction,
+        event = dead,
+        time
+      ) %>% 
+      drop_na ()
     
     predictors <- c (
-      "restriction",
-      "age",
-      "sex",
-      "height",
-      "fev1_z_score",
-      "fvc_z_score",
-      "fev1_fvc_z_score"
+      "restriction"
     )
     
     predictors <- predictors [sapply (predictors, function(p) {
@@ -219,10 +506,10 @@ get_model_ph <- function (data, outcome) {
     })]
     
     formula <- reformulate(
-      termlabels = predictors,
-      response = "Surv (time, event)"
+      termlabels = c(predictors, "cluster(mrn)"),  # add clustering
+      response = "Surv(time, event)"
     )    
-
+    
     model <- tidy (
       coxph (
         formula,
@@ -254,6 +541,7 @@ get_model_specific_ph <- function (data, outcome) {
         TRUE ~ interval (date, date_last) %/% months (1))
       ) %>% 
       select (
+        mrn,
         age,
         sex,
         height,
@@ -284,16 +572,21 @@ get_model_specific_ph <- function (data, outcome) {
     
     formula <- reformulate(
       termlabels = predictors,
-      response = "Hist(time, event)"
-    )
-    
+      response = "Surv(time, event == 1)"
+    )    
+
     model <- tidy (
-      CSC (
+      
+      coxph (
         formula,
-        data = data
-      )$models[[1]],
+        data = data,
+        cluster = mrn,
+        robust = TRUE,
+        x = TRUE
+      ),
       conf.int = TRUE,
       exponentiate = TRUE
+    
     )
     
   }
@@ -305,6 +598,7 @@ get_model_specific_ph <- function (data, outcome) {
       mutate (time = interval (date, date_last) %/% months (1)) %>%
       filter (time > 0) %>%
     select (
+      mrn,
       age,
       sex,
       height,
@@ -335,16 +629,21 @@ get_model_specific_ph <- function (data, outcome) {
     
     formula <- reformulate(
       termlabels = predictors,
-      response = "Surv (time, event)"
-    )    
+      response = "Surv(time, event == 1)"
+    )       
 
     model <- tidy (
+      
       coxph (
         formula,
-        data = data, x = TRUE
+        data = data,
+        cluster = mrn,
+        robust = TRUE,
+        x = TRUE
       ),
       conf.int = TRUE,
       exponentiate = TRUE
+    
     )
     
   }
@@ -353,109 +652,135 @@ get_model_specific_ph <- function (data, outcome) {
   
 }
 
-get_model_ph_restriction <- function (data, outcome) {
-  
+get_model_ph_restriction <- function(data, outcome) {
+
   if (outcome == "ed") {
-  
-    data <- data %>% 
-      filter (fev1_fvc_z_score >= -1.645 & fvc_z_score >= -1.645) %>% 
-      mutate (event = case_when (
-        is.na (date_ed) == 0 ~ 1,
-        dead == 1 ~ 2,
-        TRUE ~ 0)
+
+    data <- data %>%
+      filter(
+        tlc_z_score < -1.645
       ) %>%
-      mutate (time = case_when (
-        event == 1 ~ interval (date, date_ed) %/% months (1),
-        TRUE ~ interval (date, date_last) %/% months (1))
-      ) %>% 
-      select (
+      mutate(
+        event = case_when (
+          !is.na(date_ed) ~ 1,
+          dead == 1 ~ 2,
+          TRUE ~ 0
+        ),
+        time = case_when(
+          event == 1 ~ interval(date, date_ed) %/% months(1),
+          TRUE ~ interval(date, date_last) %/% months(1)
+        )
+      ) %>%
+      select(
+        mrn,
         age,
         sex,
         height,
+        fev1_z_score,
+        fvc_z_score,
+        fev1_fvc_z_score,
         tlc_z_score,
-        normal_spirometry,
+        restriction,
         event,
         time
-      ) %>% 
-      drop_na () %>% 
-      mutate (time = pmax (time, 0))
+      ) %>%
+      drop_na () %>%
+      mutate (time = pmax (time, 0)) %>% 
+      mutate (normal_spirometry = case_when (
+        fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 ~ 1,
+        TRUE ~ 0)
+      )
 
-    predictors <- c (
+    predictors <- c(
       "normal_spirometry",
       "age",
       "sex",
       "height",
       "tlc_z_score"
     )
-    
-    predictors <- predictors [sapply (predictors, function(p) {
-      col <- data [[p]]
-      !is.factor (col) || nlevels (droplevels (col)) >= 2
-    })]
-    
-    formula <- reformulate(
-      termlabels = predictors,
-      response = "Hist(time, event)"
-    )
-    
-    model <- tidy (
-      CSC (
-        formula,
-        data = data
-      )$models[[1]],
-      conf.int = TRUE,
-      exponentiate = TRUE
-    )
-    
-  }
-  
-  if (outcome == "death") {
-    
-    data <- data %>%
-      filter (fev1_fvc_z_score >= -1.645 & fvc_z_score >= -1.645) %>%
-      mutate (time = interval (date, date_last) %/% months (1)) %>%
-      filter (time > 0) %>%
-    select (
-      age,
-      sex,
-      height,
-      race,
-      tlc_z_score,
-      normal_spirometry,
-      event = dead,
-      time
-    ) %>% 
-    drop_na ()
-    
-    predictors <- c (
-      "normal_spirometry",
-      "age",
-      "sex",
-      "height",
-      "tlc_z_score"
-    )
-    
-    predictors <- predictors [sapply (predictors, function(p) {
-      col <- data [[p]]
-      !is.factor (col) || nlevels (droplevels (col)) >= 2
-    })]
-    
-    formula <- reformulate(
-      termlabels = predictors,
-      response = "Surv (time, event)"
-    )    
 
-    model <- tidy (
-      coxph (
+    predictors <- predictors[sapply(predictors, function(p) {
+      col <- data[[p]]
+      !is.factor(col) || nlevels(droplevels(col)) >= 2
+    })]
+
+    formula <- reformulate(
+      termlabels = predictors,
+      response = "Surv(time, event == 1)"
+    )
+
+    model <- tidy(
+      coxph(
         formula,
-        data = data, x = TRUE
+        data = data,
+        cluster = mrn,
+        robust = TRUE,
+        x = TRUE
       ),
       conf.int = TRUE,
       exponentiate = TRUE
     )
-    
   }
-  
+
+
+  if (outcome == "death") {
+
+    data <- data %>%
+      filter(tlc_z_score < -1.645) %>%
+      mutate (event = dead) %>% 
+      mutate (time = interval(date, date_last) %/% months(1)) %>%
+      filter(time > 0) %>%
+      select(
+        mrn,
+        age,
+        sex,
+        height,
+        fev1_z_score,
+        fvc_z_score,
+        fev1_fvc_z_score,
+        tlc_z_score,
+        restriction,
+        event,
+        time
+      ) %>%
+      drop_na () %>%
+      mutate (time = pmax (time, 0)) %>% 
+      mutate (normal_spirometry = case_when (
+        fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 ~ 1,
+        TRUE ~ 0)
+      )
+
+    predictors <- c(
+      "normal_spirometry",
+      "age",
+      "sex",
+      "height",
+      "tlc_z_score"
+    )
+
+    predictors <- predictors[sapply(predictors, function(p) {
+      col <- data[[p]]
+      !is.factor(col) || nlevels(droplevels(col)) >= 2
+    })]
+
+    formula <- reformulate(
+      termlabels = predictors,
+      response = "Surv(time, event)"
+    )
+
+    model <- tidy(
+      coxph(
+        formula,
+        data = data,
+        cluster = mrn,
+        robust = TRUE,
+        x = TRUE
+      ),
+      conf.int = TRUE,
+      exponentiate = TRUE
+    )
+  }
+
   return (model)
   
 }
@@ -475,6 +800,218 @@ get_finding <- function (text, finding) {
   is_present <- any (!str_detect(target_sentences, negation))
   
   return (as.numeric (is_present))
+  
+}
+
+get_tipping_point <- function (data, outcome) {
+  
+  data <- data %>%
+    group_by (mrn) %>%
+    slice_min (order_by = date, n = 1, with_ties = FALSE) %>%
+    ungroup () %>%
+    filter (
+      fvc_z_score >= -1.645 &
+      fev1_fvc_z_score >= -1.645
+    )
+  
+  r <- data$restriction
+  y <- data[[outcome]]
+  
+  y0_r0 <- sum (r == 0 & y == 0, na.rm = TRUE)
+  y1_r0 <- sum (r == 0 & y == 1, na.rm = TRUE)
+  
+  y0_r1 <- sum (r == 1 & y == 0, na.rm = TRUE)
+  y1_r1 <- sum (r == 1 & y == 1, na.rm = TRUE)
+  
+  m0 <- sum (r == 0 & is.na(y))
+  m1 <- sum (r == 1 & is.na(y))
+  
+  prev_r0 <- y1_r0 / (y0_r0 + y1_r0)
+  prev_r1 <- y1_r1 / (y0_r1 + y1_r1)
+
+  observed_or <-
+    (y1_r1 / y0_r1) /
+    (y1_r0 / y0_r0)
+  
+  se_log_or <- sqrt (
+    1 / y0_r0 +
+    1 / y1_r0 +
+    1 / y0_r1 +
+    1 / y1_r1
+  )
+  
+  observed_p <- 2 * pnorm (
+    abs (log (observed_or) / se_log_or),
+    lower.tail = FALSE
+  )
+  
+  if (observed_p >= 0.05) {
+    
+    return (
+      c (
+        prev_r1 = prev_r1,
+        prev_r0 = prev_r0,
+        or = (prev_r1 / (1 - prev_r1)) / (prev_r0 / (1 - prev_r0)),
+        tipping_prev_r1 = NA,
+        tipping_prev_r0 = NA,
+        tipping_or = NA
+      )
+    )
+  }
+  
+  get_p <- function (t) {
+    
+    if (observed_or > 1) {
+      
+      p1 <- prev_r1 * (1 - t)
+      
+      p0 <- prev_r0 +
+        t * (1 - prev_r0)
+      
+    } else {
+      
+      p1 <- prev_r1 +
+        t * (1 - prev_r1)
+      
+      p0 <- prev_r0 * (1 - t)
+    }
+    
+    A <- y0_r0 + m0 * (1 - p0)
+    B <- y1_r0 + m0 * p0
+    
+    C <- y0_r1 + m1 * (1 - p1)
+    D <- y1_r1 + m1 * p1
+    
+    combined_or <- (D / C) / (B / A)
+    
+    se <- sqrt (
+      1 / A +
+      1 / B +
+      1 / C +
+      1 / D
+    )
+    
+    z <- log (combined_or) / se
+    
+    2 * pnorm (
+      abs (z),
+      lower.tail = FALSE
+    )
+  }
+
+  t_grid <- seq (
+    0,
+    1,
+    length.out = 10001
+  )
+  
+  p_grid <- sapply (
+    t_grid,
+    get_p
+  )
+  
+  first_nonsig <- which (p_grid >= 0.05)[1]
+  
+  if (is.na (first_nonsig)) {
+    
+    return (
+      c (
+        prev_r1 = prev_r1,
+        prev_r0 = prev_r0,
+        or = (prev_r1 / (1 - prev_r1)) / (prev_r0 / (1 - prev_r0)),
+        tipping_prev_r1 = NA,
+        tipping_prev_r0 = NA,
+        tipping_or = Inf
+      )
+    )
+  }
+  
+  if (first_nonsig == 1) {
+    
+    tipping_t <- 0
+    
+  } else {
+    
+    tipping_t <- uniroot (
+      function (t) get_p (t) - 0.05,
+      interval = c (
+        t_grid[first_nonsig - 1],
+        t_grid[first_nonsig]
+      )
+    )$root
+  }
+  
+  if (observed_or > 1) {
+    
+    tipping_prev_r1 <-
+      prev_r1 * (1 - tipping_t)
+    
+    tipping_prev_r0 <-
+      prev_r0 +
+      tipping_t * (1 - prev_r0)
+    
+  } else {
+    
+    tipping_prev_r1 <-
+      prev_r1 +
+      tipping_t * (1 - prev_r1)
+    
+    tipping_prev_r0 <-
+      prev_r0 * (1 - tipping_t)
+  }
+  
+  return (
+    c (
+      prev_r1 = prev_r1,
+      prev_r0 = prev_r0,
+      or = (prev_r1 / (1 - prev_r1)) / (prev_r0 / (1 - prev_r0)),
+      tipping_prev_r1 = tipping_prev_r1,
+      tipping_prev_r0 = tipping_prev_r0,
+      tipping_or = (tipping_prev_r1 / (1 - tipping_prev_r1)) / (tipping_prev_r0 / (1 - tipping_prev_r0))
+    )
+  )
+}
+
+print_tipping_point <- function (outcome, result) {
+  
+  documented <- paste (
+    "[", sprintf ("%.1f%%", 100 * result [1]), "],",
+    "[", sprintf ("%.1f%%", 100 * result [2]), "],",
+    "[", sprintf ("%.2f", result [3]), "],",
+    sep = ""
+  )
+  
+  if (is.na (result [6])) {
+    
+    missing <- "table.cell(colspan: 3, [Observed Results Already Insignificant]),"
+    
+  } else if (result [6] == Inf) {
+    
+    missing <- "table.cell(colspan: 3, [Observed Results Remain Significant Regardless of Missing Data]),"
+    
+  } else {
+    
+    missing <- paste (
+      "[", sprintf ("%.1f%%", 100 * result [4]), "],",
+      "[", sprintf ("%.1f%%", 100 * result [5]), "],",
+      "[", sprintf ("%.2f", result [6]), "],",
+      sep = ""
+    )
+    
+  }
+  
+  return (
+  
+    paste (
+      "[#h(1em)", outcome, "],",
+      documented,
+      "[],",
+      missing,
+      "\n\t",
+      sep = ""
+    )
+  
+  )
   
 }
 
@@ -2158,8 +2695,8 @@ print_model_line <- function (model, line) {
 print_model_ph <- function (model) {
   
   estimate <- sprintf ("%.2f", model [[1, 2]])
-  low <- sprintf ("%.2f", model [[1, 6]])
-  high <- sprintf ("%.2f", model [[1, 7]])
+  low <- sprintf ("%.2f", model [[1, 7]])
+  high <- sprintf ("%.2f", model [[1, 8]])
   
   result <- paste (
     estimate, " (", low, "--", high, ")",

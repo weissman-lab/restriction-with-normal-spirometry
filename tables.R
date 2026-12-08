@@ -4,19 +4,25 @@
 
 data <- pfts %>%
   mutate (spirometry = case_when (
-    interpretation == "Normal" ~ 1,
-    interpretation == "Non-Specific" ~ 2,
-    interpretation == "Obstructive" ~ 3,
-    interpretation == "Restrictive with Normal Spirometry" ~ 4,
-    interpretation == "Restrictive with Abnormal Spirometry" ~ 5,
-    interpretation == "Mixed" ~ 6,
-    TRUE ~ 7)
+    fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 & tlc_z_score < -1.645 ~ 1,
+    fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 & tlc_z_score >= -1.645 ~ 2,
+    TRUE ~ 3)
   ) %>%
-  mutate (spirometry = factor (spirometry, levels = c ("1", "2", "3", "4", "5", "6", "7"))) %>% 
-  mutate (thickening = as.factor (thickening)) %>% 
-  mutate (emphysema = as.factor (emphysema)) %>% 
-  mutate (honeycombing = as.factor (honeycombing)) %>% 
-  mutate (reticulation = as.factor (reticulation)) %>% 
+  mutate (spirometry = factor (spirometry, levels = c ("1", "2", "3"))) %>%
+  mutate (cough = factor (cough)) %>% 
+  mutate (dyspnea = factor (dyspnea)) %>% 
+  mutate (wheeze = factor (wheeze)) %>%
+  mutate (asthma = factor (asthma)) %>% 
+  mutate (bronchiectasis = factor (bronchiectasis)) %>% 
+  mutate (chest_wall = factor (chest_wall)) %>% 
+  mutate (copd = factor (copd)) %>% 
+  mutate (ild = factor (ild)) %>% 
+  mutate (neuromuscular = factor (neuromuscular)) %>%
+  mutate (none = factor (none)) %>% 
+  mutate (thickening = as.factor (thickening)) %>%
+  mutate (emphysema = as.factor (emphysema)) %>%
+  mutate (honeycombing = as.factor (honeycombing)) %>%
+  mutate (reticulation = as.factor (reticulation)) %>%
   mutate (traction = as.factor (traction))
 
 table <- table1 (~
@@ -57,572 +63,161 @@ table <- table1 (~
 
 table <- as.data.frame (table)
 
-table <- paste (
+table <- paste(
   "#table(\n\t",
   "inset: (x: 4pt, y: 2.5pt),\n\t",
-  "columns: 8,\n\t",
-  "align: (left, center, center, center, center, center, center, center),\n\t",
+  "columns: 4,\n\t",
+  "align: (left, center, center, center),\n\t",
   "table.hline(),\n\t",
-  "[], table.cell(colspan: 7, [*Pulmonary Function Test Interpretation*]),\n\t",
-	"table.hline(start:1, end:8),\n\t",
-  "[], [], [], [], table.cell(colspan: 2, [*Restrictive*]), [], [],\n\t",
-  "table.hline(start:4, end:6),\n\t",
-  "[], [], [], [], [*Normal*], [*Abnormal*], [], [],\n\t",
-  "[], [*Normal*], [*Non-Specific*], [*Obstructive*], [*Spirometry*], [*Spirometry*], [*Mixed*], [*All*],\n\t",
-  "[],", 
-  "[($n=",
-  comma (parse_number (table [[1,2]])), 
-  "$)], [($n=",
-  comma (parse_number (table [[1,3]])),
-  "$)], [($n=",
-  comma (parse_number (table [[1,4]])),
-  "$)], [($n=",
-  comma (parse_number (table [[1,5]])),
-  "$)], [($n=",
-  comma (parse_number (table [[1,6]])),
-  "$)], [($n=",
-  comma (parse_number (table [[1,7]])),
-  "$)], [($n=",
-  comma (parse_number (table [[1,9]])),
-  "$)],\n\t",
+  "[], table.cell(colspan: 2, [*Normal Spirometry*]), [],\n\t",
+  "table.hline(start:1, end:3),\n\t",
+  "[], [*Restriction*], [*No Restriction*], [*All*],\n\t",
+  "[],",
+  "[($n=", comma(parse_number(table[[1,2]])), "$)], [($n=",
+  comma(parse_number(table[[1,3]])), "$)], [($n=",
+  comma(parse_number(table[[1,5]])), "$)],\n\t",
   "table.hline(),\n\t",
   "[*Age, yr*],",
-  "[",
-  table [[which (table [,1] == "age"), 2]],
-  "], [",
-  table [[which (table [,1] == "age"), 3]],
-  "], [",
-  table [[which (table [,1] == "age"), 4]],
-  "], [",
-  table [[which (table [,1] == "age"), 5]],
-  "], [",
-  table [[which (table [,1] == "age"), 6]],
-  "], [",
-  table [[which (table [,1] == "age"), 7]],
-  "], [",
-  table [[which (table [,1] == "age"), 9]],  
-  "],\n\t",
+  "[", table[[which(table[,1] == "age"), 2]], "], [",
+  table[[which(table[,1] == "age"), 3]], "], [",
+  table[[which(table[,1] == "age"), 5]], "],\n\t",
   "[*Height, cm*],",
-  "[",
-  table [[which (table [,1] == "height"), 2]],
-  "], [",
-  table [[which (table [,1] == "height"), 3]],
-  "], [",
-  table [[which (table [,1] == "height"), 4]],
-  "], [",
-  table [[which (table [,1] == "height"), 5]],
-  "], [",
-  table [[which (table [,1] == "height"), 6]],
-  "], [",
-  table [[which (table [,1] == "height"), 7]],
-  "], [",
-  table [[which (table [,1] == "height"), 9]],  
-  "],\n\t",  
-  "[*Sex*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "height"), 2]], "], [",
+  table[[which(table[,1] == "height"), 3]], "], [",
+  table[[which(table[,1] == "height"), 5]], "],\n\t",
+  "[*Sex*], [], [], [],\n\t",
   "[#h(1em)Men],",
-  "[",
-  table [[which (table [,1] == "sex") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 3]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 4]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 5]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 6]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 7]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 9]],  
-  "],\n\t",
+  "[", table[[which(table[,1] == "sex") + 1, 2]], "], [",
+  table[[which(table[,1] == "sex") + 1, 3]], "], [",
+  table[[which(table[,1] == "sex") + 1, 5]], "],\n\t",
   "[#h(1em)Women],",
-  "[",
-  table [[which (table [,1] == "sex") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2,3]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2,4]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2,5]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2,6]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2,7]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2,9]],  
-  "],\n\t",
-  "[*Race*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "sex") + 2, 2]], "], [",
+  table[[which(table[,1] == "sex") + 2, 3]], "], [",
+  table[[which(table[,1] == "sex") + 2, 5]], "],\n\t",
+  "[*Race*], [], [], [],\n\t",
   "[#h(1em)White],",
-  "[",
-  table [[which (table [,1] == "race") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 3]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 4]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 5]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 6]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 7]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 9]],  
-  "],\n\t",
+  "[", table[[which(table[,1] == "race") + 1, 2]], "], [",
+  table[[which(table[,1] == "race") + 1, 3]], "], [",
+  table[[which(table[,1] == "race") + 1, 5]], "],\n\t",
   "[#h(1em)Black],",
-  "[",
-  table [[which (table [,1] == "race") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 9]],  
-  "],\n\t",
+  "[", table[[which(table[,1] == "race") + 2, 2]], "], [",
+  table[[which(table[,1] == "race") + 2, 3]], "], [",
+  table[[which(table[,1] == "race") + 2, 5]], "],\n\t",
   "[#h(1em)Asian],",
-  "[",
-  table [[which (table [,1] == "race") + 3, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 3, 3]],
-  "], [",
-  table [[which (table [,1] == "race") + 3, 4]],
-  "], [",
-  table [[which (table [,1] == "race") + 3 ,5]],
-  "], [",
-  table [[which (table [,1] == "race") + 3, 6]],
-  "], [",
-  table [[which (table [,1] == "race") + 3 ,7]],
-  "], [",
-  table [[which (table [,1] == "race") + 3, 9]],  
-  "],\n\t",  
+  "[", table[[which(table[,1] == "race") + 3, 2]], "], [",
+  table[[which(table[,1] == "race") + 3, 3]], "], [",
+  table[[which(table[,1] == "race") + 3, 5]], "],\n\t",
   "[#h(1em)Other],",
-  "[",
-  table [[which (table [,1] == "race") + 4, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 3]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 4]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 5]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 6]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 7]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 9]],  
-  "],\n\t",
-  "[*Ethnicity*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "race") + 4, 2]], "], [",
+  table[[which(table[,1] == "race") + 4, 3]], "], [",
+  table[[which(table[,1] == "race") + 4, 5]], "],\n\t",
+  "[*Ethnicity*], [], [], [],\n\t",
   "[#h(1em)Hispanic],",
-  "[",
-  table [[which (table [,1] == "ethnicity") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 3]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 4]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 5]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 6]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 7]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 9]],  
-  "],\n\t",
+  "[", table[[which(table[,1] == "ethnicity") + 1, 2]], "], [",
+  table[[which(table[,1] == "ethnicity") + 1, 3]], "], [",
+  table[[which(table[,1] == "ethnicity") + 1, 5]], "],\n\t",
   "[#h(1em)Not Hispanic],",
-  "[",
-  table [[which (table [,1] == "ethnicity") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 9]],  
-  "],\n\t",   
+  "[", table[[which(table[,1] == "ethnicity") + 2, 2]], "], [",
+  table[[which(table[,1] == "ethnicity") + 2, 3]], "], [",
+  table[[which(table[,1] == "ethnicity") + 2, 5]], "],\n\t",
   "[*BMI, kg/m#super[2]*],",
-  "[",
-  table [[which (table [,1] == "bmi"), 2]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 3]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 4]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 5]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 6]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 7]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 9]],  
-  "],\n\t",  
+  "[", table[[which(table[,1] == "bmi"), 2]], "], [",
+  table[[which(table[,1] == "bmi"), 3]], "], [",
+  table[[which(table[,1] == "bmi"), 5]], "],\n\t",
   "[*Pack Years, yr*],",
-  "[",
-  table [[which (table [,1] == "pack_years"), 2]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 3]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 4]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 5]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 6]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 7]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 9]],  
-  "],\n\t",
-  "[*Respiratory Symptoms*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "pack_years"), 2]], "], [",
+  table[[which(table[,1] == "pack_years"), 3]], "], [",
+  table[[which(table[,1] == "pack_years"), 5]], "],\n\t",
+  "[*Respiratory Symptoms*], [], [], [],\n\t",
   "[#h(1em)Cough],",
-  "[",
-  table [[which (table [,1] == "cough") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "cough") + 2, 2]], "], [",
+  table[[which(table[,1] == "cough") + 2, 3]], "], [",
+  table[[which(table[,1] == "cough") + 2, 5]], "],\n\t",
   "[#h(1em)Dyspnea],",
-  "[",
-  table [[which (table [,1] == "dyspnea") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "dyspnea") + 2, 2]], "], [",
+  table[[which(table[,1] == "dyspnea") + 2, 3]], "], [",
+  table[[which(table[,1] == "dyspnea") + 2, 5]], "],\n\t",
   "[#h(1em)Wheeze],",
-  "[",
-  table [[which (table [,1] == "wheeze") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 9]], 
-  "],\n\t",     
-  "[*Respiratory Disease*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "wheeze") + 2, 2]], "], [",
+  table[[which(table[,1] == "wheeze") + 2, 3]], "], [",
+  table[[which(table[,1] == "wheeze") + 2, 5]], "],\n\t",
+  "[*Respiratory Disease*], [], [], [],\n\t",
   "[#h(1em)Asthma],",
-  "[",
-  table [[which (table [,1] == "asthma") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "asthma") + 2, 2]], "], [",
+  table[[which(table[,1] == "asthma") + 2, 3]], "], [",
+  table[[which(table[,1] == "asthma") + 2, 5]], "],\n\t",
   "[#h(1em)Bronchiectasis],",
-  "[",
-  table [[which (table [,1] == "bronchiectasis") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "bronchiectasis") + 2, 2]], "], [",
+  table[[which(table[,1] == "bronchiectasis") + 2, 3]], "], [",
+  table[[which(table[,1] == "bronchiectasis") + 2, 5]], "],\n\t",
   "[#h(1em)Chest Wall Disorder],",
-  "[",
-  table [[which (table [,1] == "chest_wall") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 9]], 
-  "],\n\t",    
+  "[", table[[which(table[,1] == "chest_wall") + 2, 2]], "], [",
+  table[[which(table[,1] == "chest_wall") + 2, 3]], "], [",
+  table[[which(table[,1] == "chest_wall") + 2, 5]], "],\n\t",
   "[#h(1em)Chronic Obstructive Pulmonary Disease],",
-  "[",
-  table [[which (table [,1] == "copd") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "copd") + 2, 2]], "], [",
+  table[[which(table[,1] == "copd") + 2, 3]], "], [",
+  table[[which(table[,1] == "copd") + 2, 5]], "],\n\t",
   "[#h(1em)Interstitial Lung Disease],",
-  "[",
-  table [[which (table [,1] == "ild") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "ild") + 2, 2]], "], [",
+  table[[which(table[,1] == "ild") + 2, 3]], "], [",
+  table[[which(table[,1] == "ild") + 2, 5]], "],\n\t",
   "[#h(1em)Neuromuscular Disorder],",
-  "[",
-  table [[which (table [,1] == "neuromuscular") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "neuromuscular") + 2, 2]], "], [",
+  table[[which(table[,1] == "neuromuscular") + 2, 3]], "], [",
+  table[[which(table[,1] == "neuromuscular") + 2, 5]], "],\n\t",
   "[#h(1em)None],",
-  "[",
-  table [[which (table [,1] == "none") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 9]], 
-  "],\n\t",
-  "[*Computed Tomography*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "none") + 2, 2]], "], [",
+  table[[which(table[,1] == "none") + 2, 3]], "], [",
+  table[[which(table[,1] == "none") + 2, 5]], "],\n\t",
+  "[*Computed Tomography*], [], [], [],\n\t",
   "[#h(1em)Bronchial Wall Thickening],",
-  "[",
-  table [[which (table [,1] == "thickening") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "thickening") + 2, 2]], "], [",
+  table[[which(table[,1] == "thickening") + 2, 3]], "], [",
+  table[[which(table[,1] == "thickening") + 2, 5]], "],\n\t",
   "[#h(1em)Emphysema],",
-  "[",
-  table [[which (table [,1] == "emphysema") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "emphysema") + 2, 2]], "], [",
+  table[[which(table[,1] == "emphysema") + 2, 3]], "], [",
+  table[[which(table[,1] == "emphysema") + 2, 5]], "],\n\t",
   "[#h(1em)Honeycombing],",
-  "[",
-  table [[which (table [,1] == "honeycombing") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "honeycombing") + 2, 2]], "], [",
+  table[[which(table[,1] == "honeycombing") + 2, 3]], "], [",
+  table[[which(table[,1] == "honeycombing") + 2, 5]], "],\n\t",
   "[#h(1em)Reticulation],",
-  "[",
-  table [[which (table [,1] == "reticulation") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "reticulation") + 2, 2]], "], [",
+  table[[which(table[,1] == "reticulation") + 2, 3]], "], [",
+  table[[which(table[,1] == "reticulation") + 2, 5]], "],\n\t",
   "[#h(1em)Traction Bronchiectasis],",
-  "[",
-  table [[which (table [,1] == "traction") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 5]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 6]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 7]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 9]], 
-  "],\n\t",     
-  "[*Dynamic Lung Volumes, z-score*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "traction") + 2, 2]], "], [",
+  table[[which(table[,1] == "traction") + 2, 3]], "], [",
+  table[[which(table[,1] == "traction") + 2, 5]], "],\n\t",
+  "[*Dynamic Lung Volumes, z-score*], [], [], [],\n\t",
   "[#h(1em)FEV#sub[1]],",
-  "[",
-  table [[which (table [,1] == "fev1_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 5]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 6]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 7]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "fev1_z_score"), 2]], "], [",
+  table[[which(table[,1] == "fev1_z_score"), 3]], "], [",
+  table[[which(table[,1] == "fev1_z_score"), 5]], "],\n\t",
   "[#h(1em)FVC],",
-  "[",
-  table [[which (table [,1] == "fvc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 5]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 6]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 7]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "fvc_z_score"), 2]], "], [",
+  table[[which(table[,1] == "fvc_z_score"), 3]], "], [",
+  table[[which(table[,1] == "fvc_z_score"), 5]], "],\n\t",
   "[#h(1em)FEV#sub[1]/FVC],",
-  "[",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 5]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 6]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 7]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 9]], 
-  "],\n\t",
-  "[*Static Lung Volumes, z-score*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "fev1_fvc_z_score"), 2]], "], [",
+  table[[which(table[,1] == "fev1_fvc_z_score"), 3]], "], [",
+  table[[which(table[,1] == "fev1_fvc_z_score"), 5]], "],\n\t",
+  "[*Static Lung Volumes, z-score*], [], [], [],\n\t",
   "[#h(1em)TLC],",
-  "[",
-  table [[which (table [,1] == "tlc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 5]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 6]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 7]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "tlc_z_score"), 2]], "], [",
+  table[[which(table[,1] == "tlc_z_score"), 3]], "], [",
+  table[[which(table[,1] == "tlc_z_score"), 5]], "],\n\t",
   "[#h(1em)RV],",
-  "[",
-  table [[which (table [,1] == "rv_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 5]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 6]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 7]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 9]], 
-  "],\n\t",
-  "[*Diffusing Capacity, z-score*], [], [], [], [], [], [], [],\n\t",
+  "[", table[[which(table[,1] == "rv_z_score"), 2]], "], [",
+  table[[which(table[,1] == "rv_z_score"), 3]], "], [",
+  table[[which(table[,1] == "rv_z_score"), 5]], "],\n\t",
+  "[*Diffusing Capacity, z-score*], [], [], [],\n\t",
   "[#h(1em)D#sub[LCO]],",
-  "[",
-  table [[which (table [,1] == "dlco_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 5]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 6]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 7]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 9]], 
-  "],\n\t",
+  "[", table[[which(table[,1] == "dlco_z_score"), 2]], "], [",
+  table[[which(table[,1] == "dlco_z_score"), 3]], "], [",
+  table[[which(table[,1] == "dlco_z_score"), 5]], "],\n\t",
   "table.hline()\n",
   ")",
   sep = ""
@@ -631,1604 +226,7 @@ table <- paste (
 write_lines (table, "../tables/table-1.txt")
 
 ################################################################################
-## Table 2
-################################################################################
-
-data <- pfts %>%
-  filter (fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645)
-
-model_cough <- get_model (data, "cough")
-model_dyspnea <- get_model (data, "dyspnea")
-model_wheeze <- get_model (data, "wheeze")
-model_asthma <- get_model (data, "asthma")
-model_bronchiectasis <- get_model (data, "bronchiectasis")
-model_chest_wall <- get_model (data, "chest_wall")
-model_copd <- get_model (data, "copd")
-model_ild <- get_model (data, "ild")
-model_neuromuscular <- get_model (data, "neuromuscular")
-model_emphysema <- get_model (data, "emphysema")
-model_honeycombing <- get_model (data, "honeycombing")
-model_reticulation <- get_model (data, "reticulation")
-model_thickening <- get_model (data, "thickening")
-model_traction <- get_model (data, "traction")
-
-
-# # Unadjusted
-# 
-# model_age_unadjusted <- tidy (glm (
-#   formula = restriction ~ age,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_sex_unadjusted <- tidy (glm (
-#   formula = restriction ~ sex,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_bmi_unadjusted <- tidy (glm (
-#   formula = restriction ~ bmi,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_race_unadjusted <- tidy (glm (
-#   formula = restriction ~ race,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_ethnicity_unadjusted <- tidy (glm (
-#   formula = restriction ~ ethnicity,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_pack_years_unadjusted <- tidy (glm (
-#   formula = restriction ~ pack_years,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_cough_unadjusted <- tidy (glm (
-#   formula = restriction ~ cough,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_dyspnea_unadjusted <- tidy (glm (
-#   formula = restriction ~ dyspnea,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_wheeze_unadjusted <- tidy (glm (
-#   formula = restriction ~ wheeze,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_asthma_unadjusted <- tidy (glm (
-#   formula = restriction ~ asthma,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_bronchiectasis_unadjusted <- tidy (glm (
-#   formula = restriction ~ bronchiectasis,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_chest_wall_unadjusted <- tidy (glm (
-#   formula = restriction ~ chest_wall,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_copd_unadjusted <- tidy (glm (
-#   formula = restriction ~ copd,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_ild_unadjusted <- tidy (glm (
-#   formula = restriction ~ ild,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_neuromuscular_unadjusted <- tidy (glm (
-#   formula = restriction ~ neuromuscular,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_none_unadjusted <- tidy (glm (
-#   formula = restriction ~ none,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_copd_imaging_unadjusted <- tidy (glm (
-#   formula = restriction ~ copd_imaging,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_ild_imaging_unadjusted <- tidy (glm (
-#   formula = restriction ~ ild_imaging,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_fev1_unadjusted <- tidy (glm (
-#   formula = restriction ~ fev1_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_fvc_unadjusted <- tidy (glm (
-#   formula = restriction ~ fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_fev1_fvc_unadjusted <- tidy (glm (
-#   formula = restriction ~ fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_response_unadjusted <- tidy (glm (
-#   formula = restriction ~ response,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_effort_unadjusted <- tidy (glm (
-#   formula = restriction ~ effort,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_rv_unadjusted <- tidy (glm (
-#   formula = restriction ~ rv_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_dlco_unadjusted <- tidy (glm (
-#   formula = restriction ~ dlco_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_kco_unadjusted <- tidy (glm (
-#   formula = restriction ~ kco_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# # Adjusted
-# 
-# model_age_adjusted <- tidy (glm (
-#   formula = restriction ~ age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_sex_adjusted <- tidy (glm (
-#   formula = restriction ~ sex + age + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_bmi_adjusted <- tidy (glm (
-#   formula = restriction ~ bmi + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_race_adjusted <- tidy (glm (
-#   formula = restriction ~ race + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_ethnicity_adjusted <- tidy (glm (
-#   formula = restriction ~ ethnicity + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_pack_years_adjusted <- tidy (glm (
-#   formula = restriction ~ pack_years + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_cough_adjusted <- tidy (glm (
-#   formula = restriction ~ cough + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_dyspnea_adjusted <- tidy (glm (
-#   formula = restriction ~ dyspnea + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_wheeze_adjusted <- tidy (glm (
-#   formula = restriction ~ wheeze + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_asthma_adjusted <- tidy (glm (
-#   formula = restriction ~ asthma + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_bronchiectasis_adjusted <- tidy (glm (
-#   formula = restriction ~ bronchiectasis + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_chest_wall_adjusted <- tidy (glm (
-#   formula = restriction ~ chest_wall + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_copd_adjusted <- tidy (glm (
-#   formula = restriction ~ copd + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_ild_adjusted <- tidy (glm (
-#   formula = restriction ~ ild + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_neuromuscular_adjusted <- tidy (glm (
-#   formula = restriction ~ neuromuscular + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_none_adjusted <- tidy (glm (
-#   formula = restriction ~ none + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_copd_imaging_adjusted <- tidy (glm (
-#   formula = restriction ~ copd_imaging + age + sex  + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_ild_imaging_adjusted <- tidy (glm (
-#   formula = restriction ~ ild_imaging + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_fev1_adjusted <- tidy (glm (
-#   formula = restriction ~ fev1_z_score + age + sex + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_fvc_adjusted <- tidy (glm (
-#   formula = restriction ~ fvc_z_score + age + sex + fev1_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_fev1_fvc_adjusted <- tidy (glm (
-#   formula = restriction ~ fev1_fvc_z_score + age + sex + fev1_z_score +
-#     fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_response_adjusted <- tidy (glm (
-#   formula = restriction ~ response + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_effort_adjusted <- tidy (glm (
-#   formula = restriction ~ effort + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_rv_adjusted <- tidy (glm (
-#   formula = restriction ~ rv_z_score + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_dlco_adjusted <- tidy (glm (
-#   formula = restriction ~ dlco_z_score + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# model_kco_adjusted <- tidy (glm (
-#   formula = restriction ~ kco_z_score + age + sex + fev1_z_score + fvc_z_score +
-#     fev1_fvc_z_score,
-#   family = "binomial",
-#   data = data), conf.int = TRUE, exponentiate = TRUE
-# )
-# 
-# table <- paste (
-#   "#table(\n\t",
-# 	"inset: (x: 4pt, y: 2.5pt),\n\t",
-#   "columns: 6,\n\t",
-# 	"align: (left, center, right, center, center, right),\n\t",
-# 	"table.hline(),\n\t",
-#   "[], table.cell(colspan: 5, [*Association with Restriction*]),\n\t",
-#   "table.hline(start:1, end:6),\n\t",
-# 	"[], table.cell(colspan: 2, [*Unadjusted*]), [], table.cell(colspan: 2,[*Adjusted#super[a]*]),\n\t",
-# 	"table.hline(start:1, end:3), table.hline(start:4, end:6),\n\t",
-# 	"[*Characteristic*], [*Odds Ratio (95% CI)*], [*$P$ Value*], [], [*Odds Ratio (95% CI)*], [*$P$ Value*],\n\t",
-# 	"table.hline(),\n\t",
-#   "[*Age, yr*], [",
-#   format (round (model_age_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_age_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_age_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_age_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_age_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_age_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_age_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_age_adjusted [[2, "p.value"]]),
-#   "],\n\t",
-#   "[*Sex*], [], [], [], [], [],\n\t",
-#   "[#h(1em)Male], [1.00 (Reference)], [---], [], [1.00 (Reference)], [---],\n\t",
-#   "[#h(1em)Female], [",
-#   format (round (model_sex_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_sex_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_sex_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_sex_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_sex_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_sex_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_sex_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_sex_adjusted [[2, "p.value"]]),  
-#   "],\n\t",  
-#   "[*Race*], [], [], [], [], [],\n\t",
-#   "[#h(1em)White], [1.00 (Reference)], [---], [], [1.00 (Reference)], [---],\n\t",
-#   "[#h(1em)Black], [",
-#   format (round (model_race_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_race_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_race_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_race_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_race_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_race_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_race_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_race_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Asian], [",
-#   format (round (model_race_unadjusted [[3, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_race_unadjusted [[3, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_race_unadjusted [[3, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_race_unadjusted [[3, "p.value"]]),
-#   "], [], [",
-#   format (round (model_race_adjusted [[3, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_race_adjusted [[3, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_race_adjusted [[3, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_race_adjusted [[3, "p.value"]]),  
-#   "],\n\t",  
-#   "[#h(1em)Other], [",
-#   format (round (model_race_unadjusted [[4, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_race_unadjusted [[4, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_race_unadjusted [[4, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_race_unadjusted [[4, "p.value"]]),
-#   "], [], [",
-#   format (round (model_race_adjusted [[4, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_race_adjusted [[4, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_race_adjusted [[4, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_race_adjusted [[4, "p.value"]]),  
-#   "],\n\t",
-#   "[*Ethnicity*], [], [], [], [], [],\n\t",
-#   "[#h(1em)Hispanic], [1.00 (Reference)], [---], [], [1.00 (Reference)], [---],\n\t",
-#   "[#h(1em)Not Hispanic], [",
-#   format (round (model_ethnicity_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_ethnicity_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_ethnicity_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_ethnicity_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_ethnicity_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_ethnicity_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_ethnicity_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_ethnicity_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[*BMI, kg/m#super[2]*], [",
-#   format (round (model_bmi_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_bmi_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_bmi_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_bmi_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_bmi_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_bmi_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_bmi_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_bmi_adjusted [[2, "p.value"]]),
-#   "],\n\t",    
-#   "[*Pack Years, yr*], [",
-#   format (round (model_pack_years_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_pack_years_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_pack_years_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_pack_years_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_pack_years_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_pack_years_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_pack_years_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_pack_years_adjusted [[2, "p.value"]]),
-#   "],\n\t",  
-#   "[*Respiratory Symptoms*], [], [], [], [], [],\n\t",
-#   "[#h(1em)Cough], [",
-#   format (round (model_cough_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_cough_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_cough_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_cough_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_cough_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_cough_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_cough_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_cough_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Dyspnea], [",
-#   format (round (model_dyspnea_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_dyspnea_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_dyspnea_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_dyspnea_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_dyspnea_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_dyspnea_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_dyspnea_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_dyspnea_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Wheeze], [",
-#   format (round (model_wheeze_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_wheeze_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_wheeze_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_wheeze_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_wheeze_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_wheeze_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_wheeze_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_wheeze_adjusted [[2, "p.value"]]),  
-#   "],\n\t",   
-#   "[*Respiratory Diseases*], [], [], [], [], [],\n\t",
-#   "[#h(1em)Asthma], [",
-#   format (round (model_asthma_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_asthma_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_asthma_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_asthma_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_asthma_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_asthma_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_asthma_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_asthma_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Bronchiectasis], [",
-#   format (round (model_bronchiectasis_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_bronchiectasis_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_bronchiectasis_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_bronchiectasis_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_bronchiectasis_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_bronchiectasis_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_bronchiectasis_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_bronchiectasis_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Chest Wall Disorder], [",
-#   format (round (model_chest_wall_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_chest_wall_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_chest_wall_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_chest_wall_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_chest_wall_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_chest_wall_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_chest_wall_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_chest_wall_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Chronic Obstructive Pulmonary Disease], [",
-#   format (round (model_copd_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_copd_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_copd_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_copd_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_copd_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_copd_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_copd_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_copd_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Interstitial Lung Disease], [",
-#   format (round (model_ild_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_ild_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_ild_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_ild_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_ild_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_ild_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_ild_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_ild_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Neuromuscular Disorder], [",
-#   format (round (model_neuromuscular_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_neuromuscular_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_neuromuscular_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_neuromuscular_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_neuromuscular_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_neuromuscular_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_neuromuscular_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_neuromuscular_adjusted [[2, "p.value"]]),  
-#   "],\n\t",  
-#   "[#h(1em)None], [",
-#   format (round (model_none_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_none_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_none_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_none_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_none_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_none_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_none_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_none_adjusted [[2, "p.value"]]),  
-#   "],\n\t",    
-#   "[*Computed Tomography*], [], [], [], [], [],\n\t",
-#   "[#h(1em)Chronic Obstructive Pulmonary Disease], [",
-#   format (round (model_copd_imaging_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_copd_imaging_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_copd_imaging_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_copd_imaging_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_copd_imaging_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_copd_imaging_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_copd_imaging_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_copd_imaging_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Interstitial Lung Disease], [",
-#   format (round (model_ild_imaging_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_ild_imaging_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_ild_imaging_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_ild_imaging_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_ild_imaging_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_ild_imaging_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_ild_imaging_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_ild_imaging_adjusted [[2, "p.value"]]),  
-#   "],\n\t",     
-#   "[*Dynamic Lung Volumes*], [], [], [], [], [],\n\t",
-#   "[#h(1em)FEV#sub[1], z-score], [",
-#   format (round (model_fev1_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_fev1_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_fev1_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_fev1_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_fev1_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_fev1_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_fev1_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_fev1_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)FVC, z-score], [",
-#   format (round (model_fvc_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_fvc_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_fvc_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_fvc_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_fvc_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_fvc_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_fvc_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_fvc_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)FEV#sub[1]/FVC, z-score], [",
-#   format (round (model_fev1_fvc_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_fev1_fvc_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_fev1_fvc_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_fev1_fvc_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_fev1_fvc_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_fev1_fvc_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_fev1_fvc_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_fev1_fvc_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Bronchodilator Response], [",
-#   format (round (model_response_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_response_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_response_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_response_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_response_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_response_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_response_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_response_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)Adequate Effort], [",
-#   format (round (model_effort_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_effort_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_effort_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_effort_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_effort_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_effort_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_effort_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_effort_adjusted [[2, "p.value"]]),  
-#   "],\n\t",     
-#   "[*Static Lung Volumes*], [], [], [], [], [],\n\t",
-#   "[#h(1em)RV, z-score], [",
-#   format (round (model_rv_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_rv_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_rv_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_rv_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_rv_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_rv_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_rv_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_rv_adjusted [[2, "p.value"]]),  
-#   "],\n\t",      
-#   "[*Diffusing Capacity*], [], [], [], [], [],\n\t",
-#   "[#h(1em)D#sub[LCO], z-score], [",
-#   format (round (model_dlco_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_dlco_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_dlco_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_dlco_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_dlco_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_dlco_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_dlco_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_dlco_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "[#h(1em)K#sub[CO], z-score], [",
-#   format (round (model_kco_unadjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_kco_unadjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_kco_unadjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_kco_unadjusted [[2, "p.value"]]),
-#   "], [], [",
-#   format (round (model_kco_adjusted [[2, "estimate"]], digits = 2), nsmall = 2),
-#   " (",
-#   format (round (model_kco_adjusted [[2, "conf.low"]], digits = 2), nsmall = 2),
-#   "--",
-#   format (round (model_kco_adjusted [[2, "conf.high"]], digits = 2), nsmall = 2),
-#   ")], [",
-#   print_p_value (model_kco_adjusted [[2, "p.value"]]),  
-#   "],\n\t",
-#   "table.hline()\n",
-#   ")", 
-#   sep = ""
-# )  
-# 
-# write_lines (table, "../tables/table-2.txt")
-
-################################################################################
-## e-table 7 - Baseline Characteristics by Age
-################################################################################
-
-data <- pfts %>%
-  mutate (spirometry = case_when (
-    interpretation == "Normal" ~ 1,
-    interpretation == "Non-Specific" ~ 2,
-    interpretation == "Obstructive" ~ 3,
-    interpretation == "Restrictive with Normal Spirometry" ~ 4,
-    interpretation == "Restrictive with Abnormal Spirometry" ~ 5,
-    interpretation == "Mixed" ~ 6)
-  ) %>%
-  mutate (spirometry = factor (
-    spirometry,
-    levels = c ("1", "2", "3", "4", "5", "6"))
-  ) %>% 
-  mutate (race = factor (
-    race,
-    levels = c ("1", "2", "3", "4", "5"))
-  ) %>% 
-  mutate (emphysema = as.factor (emphysema)) %>% 
-  mutate (honeycombing = as.factor (honeycombing)) %>% 
-  mutate (reticulation = as.factor (reticulation)) %>% 
-  mutate (thickening = as.factor (thickening)) %>% 
-  mutate (traction = as.factor (traction))
-
-table <- table1 (~
-  age +
-  height +
-  race +
-  ethnicity +
-  bmi +
-  pack_years +
-  cough +
-  dyspnea +
-  wheeze +
-  asthma +
-  bronchiectasis +
-  chest_wall +
-  copd +
-  ild +
-  neuromuscular +
-  none +
-  thickening +
-  emphysema +
-  honeycombing +
-  reticulation +
-  traction +
-  spirometry +
-  fev1_z_score +
-  fvc_z_score +
-  fev1_fvc_z_score +
-  tlc_z_score +
-  rv_z_score +
-  dlco_z_score |
-  sex,
-  data = data,
-  big.mark =",",
-  render.categorical = render_categorical,
-  render.continuous = render_continuous
-)
-
-table <- as.data.frame (table)
-
-table <- paste (
-  "#table(\n\t",
-  "inset: (x: 10pt, y: 2pt),\n\t",
-  "columns: 3,\n\t",
-  "align: (left, center, center),\n\t",
-  "table.hline(),\n\t",
-  "[], [*Male*], [*Female*],\n\t",
-  "[],", 
-  "[($n=",
-  comma (parse_number (table [[1,2]])), 
-  "$)], [($n=",
-  comma (parse_number (table [[1,3]])),
-  "$)],\n\t",
-  "table.hline(),\n\t",
-  "[*Age, yrs*],",
-  "[",
-  table [[which (table [,1] == "age"), 2]],
-  "], [",
-  table [[which (table [,1] == "age"), 3]],
-  "],\n\t",
-  "[*Height, cm*],",
-  "[",
-  table [[which (table [,1] == "height"), 2]],
-  "], [",
-  table [[which (table [,1] == "height"), 3]],
-  "],\n\t",  
-  "[*Race*], [], [],\n\t",
-  "[#h(1em)White], [",
-  table [[which (table [,1] == "race") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 1, 3]],
-  "],\n\t",
-  "[#h(1em)Black], [",
-  table [[which (table [,1] == "race") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Asian], [",
-  table [[which (table [,1] == "race") + 3, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 3, 3]],
-  "],\n\t",
-  "[#h(1em)Other], [",
-  table [[which (table [,1] == "race") + 4, 2]],
-  "], [",
-  table [[which (table [,1] == "race") + 4, 3]],
-  "],\n\t",
-  "[*Ethnicity*], [], [],\n\t",
-  "[#h(1em)Hispanic], [",
-  table [[which (table [,1] == "ethnicity") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 3]],
-  "],\n\t",
-  "[#h(1em)Not Hispanic], [",
-  table [[which (table [,1] == "ethnicity") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 3]],
-  "],\n\t",   
-  "[*BMI, kg/m#super[2]*],",
-  "[",
-  table [[which (table [,1] == "bmi"), 2]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 3]],
-  "],\n\t",  
-  "[*Pack Years, yr*],",
-  "[",
-  table [[which (table [,1] == "pack_years"), 2]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 3]],
-  "],\n\t",
-  "[*Respiratory Symptoms*], [], [],\n\t",
-  "[#h(1em)Cough], [",
-  table [[which (table [,1] == "cough") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Dyspnea], [",
-  table [[which (table [,1] == "dyspnea") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Wheeze], [",
-  table [[which (table [,1] == "wheeze") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 3]],
-  "],\n\t",   
-  "[*Respiratory Diseases*], [], [],\n\t",
-  "[#h(1em)Asthma], [",
-  table [[which (table [,1] == "asthma") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Bronchiectasis], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Chest Wall Disorder], [",
-  table [[which (table [,1] == "chest_wall") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Chronic Obstructive Pulmonary Disease], [",
-  table [[which (table [,1] == "copd") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Interstitial Lung Disease], [",
-  table [[which (table [,1] == "ild") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Neuromuscular Disorder], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)None], [",
-  table [[which (table [,1] == "none") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 3]],
-  "],\n\t",
-  "[*Computed Tomography Findings*], [], [],\n\t",
-  "[#h(1em)Bronchial Wall Thickening], [",
-  table [[which (table [,1] == "thickening") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Emphysema], [",
-  table [[which (table [,1] == "emphysema") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Honeycombing], [",
-  table [[which (table [,1] == "honeycombing") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Reticulation], [",
-  table [[which (table [,1] == "reticulation") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Traction Bronchiectasis], [",
-  table [[which (table [,1] == "traction") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 3]],
-  "],\n\t",     
-  "[*Dynamic Lung Volumes, z-score*], [], [],\n\t",
-  "[#h(1em)FEV#sub[1]],",
-  "[",
-  table [[which (table [,1] == "fev1_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 3]],
-  "],\n\t",
-  "[#h(1em)FVC],",
-  "[",
-  table [[which (table [,1] == "fvc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 3]],
-  "],\n\t",
-  "[#h(1em)FEV#sub[1]/FVC],",
-  "[",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 3]],
-  "],\n\t",
-  "[*Static Lung Volumes, z-score*], [], [],\n\t",
-  "[#h(1em)TLC],",
-  "[",
-  table [[which (table [,1] == "tlc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 3]],
-  "],\n\t",
-  "[#h(1em)RV],",
-  "[",
-  table [[which (table [,1] == "rv_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 3]],
-  "],\n\t",
-  "[*Diffusing Capacity, z-score*], [], [],\n\t",
-  "[#h(1em)D#sub[LCO]],",
-  "[",
-  table [[which (table [,1] == "dlco_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 3]],
-  "],\n\t",
-  "[*Interpretation*], [], [],\n\t",
-  "[#h(1em)Normal],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 1, 3]],
-  "],\n\t",
-  "[#h(1em)Non-Specific],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 2, 3]],
-  "],\n\t",
-  "[#h(1em)Obstructive],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 3, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 3, 3]],
-  "],\n\t",
-  "[#h(1em)Restrictive with Normal Spirometry],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 4, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 4, 3]],
-  "],\n\t",
-  "[#h(1em)Restrictive with Abnormal Spirometry],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 5, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 5, 3]],
-  "],\n\t",
-  "[#h(1em)Mixed],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 6, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 6, 3]],
-  "],\n\t",    
-  "table.hline()\n",
-  ")",
-  sep = ""
-)
-
-write_lines (table, "../tables/e-table-7.txt")
-
-################################################################################
-## e-table 8 - Baseline Characteristics by Race
-################################################################################
-
-data <- pfts %>%
-  mutate (spirometry = case_when (
-    interpretation == "Normal" ~ 1,
-    interpretation == "Non-Specific" ~ 2,
-    interpretation == "Obstructive" ~ 3,
-    interpretation == "Restrictive with Normal Spirometry" ~ 4,
-    interpretation == "Restrictive with Abnormal Spirometry" ~ 5,
-    interpretation == "Mixed" ~ 6)
-  ) %>%
-  mutate (spirometry = factor (
-    spirometry,
-    levels = c ("1", "2", "3", "4", "5", "6"))
-  ) %>% 
-  filter (is.na (race) == 0) %>% 
-  mutate (race = factor (
-    race,
-    levels = c ("1", "2", "3", "4"))
-  ) %>% 
-  mutate (emphysema = as.factor (emphysema)) %>% 
-  mutate (honeycombing = as.factor (honeycombing)) %>% 
-  mutate (reticulation = as.factor (reticulation)) %>% 
-  mutate (thickening = as.factor (thickening)) %>% 
-  mutate (traction = as.factor (traction))
-
-table <- table1 (~
-  age +
-  height +
-  sex +
-  ethnicity +
-  bmi +
-  pack_years +
-  cough +
-  dyspnea +
-  wheeze +
-  asthma +
-  bronchiectasis +
-  chest_wall +
-  copd +
-  ild +
-  neuromuscular +
-  none +
-  emphysema +
-  honeycombing +
-  reticulation +
-  thickening +
-  traction +
-  spirometry +
-  fev1_z_score +
-  fvc_z_score +
-  fev1_fvc_z_score +
-  tlc_z_score +
-  rv_z_score +
-  dlco_z_score |
-  race,
-  data = data,
-  big.mark =",",
-  render.categorical = render_categorical,
-  render.continuous = render_continuous
-)
-
-table <- as.data.frame (table)
-
-table <- paste (
-  "#table(\n\t",
-  "inset: (x: 10pt, y: 2pt),\n\t",
-  "columns: 5,\n\t",
-  "align: (left, center, center, center, center),\n\t",
-  "table.hline(),\n\t",
-  "[], [*White*], [*Black*], [*Asian*], [*Other*],\n\t",
-  "[],", 
-  "[($n=",
-  comma (parse_number (table [[1,2]])), 
-  "$)], [($n=",
-  comma (parse_number (table [[1,3]])), 
-  "$)], [($n=",
-  comma (parse_number (table [[1,4]])), 
-  "$)], [($n=",
-  comma (parse_number (table [[1,5]])), 
-  "$)],\n\t",
-  "table.hline(),\n\t",
-  "[*Age, yrs*], [",
-  table [[which (table [,1] == "age"), 2]],
-  "], [",
-  table [[which (table [,1] == "age"), 3]],
-  "], [",
-  table [[which (table [,1] == "age"), 4]],
-  "], [",
-  table [[which (table [,1] == "age"), 5]],
-  "],\n\t",
-  "[*Height, cm*], [",
-  table [[which (table [,1] == "height"), 2]],
-  "], [",
-  table [[which (table [,1] == "height"), 3]],
-  "], [",
-  table [[which (table [,1] == "height"), 4]],
-  "], [",
-  table [[which (table [,1] == "height"), 5]],
-  "],\n\t",  
-  "[*Sex*], [], [], [], [],\n\t",
-  "[#h(1em)Male], [",
-  table [[which (table [,1] == "sex") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "sex") + 1, 3]],
-  "], [",  
-  table [[which (table [,1] == "sex") + 1, 4]],
-  "], [",  
-  table [[which (table [,1] == "sex") + 1, 5]],
-  "],\n\t",
-  "[#h(1em)Female], [",
-  table [[which (table [,1] == "sex") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "sex") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "sex") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "sex") + 2, 5]],
-  "],\n\t",
-  "[*Ethnicity*], [], [], [], [],\n\t",
-  "[#h(1em)Hispanic], [",
-  table [[which (table [,1] == "ethnicity") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 1, 3]],
-  "], [",  
-  table [[which (table [,1] == "ethnicity") + 1, 4]],
-  "], [",  
-  table [[which (table [,1] == "ethnicity") + 1, 5]],
-  "],\n\t",
-  "[#h(1em)Not Hispanic], [",
-  table [[which (table [,1] == "ethnicity") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "ethnicity") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "ethnicity") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "ethnicity") + 2, 5]],
-  "],\n\t",  
-  "[*BMI, kg/m#super[2]*],",
-  "[",
-  table [[which (table [,1] == "bmi"), 2]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 3]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 4]],
-  "], [",
-  table [[which (table [,1] == "bmi"), 5]],
-  "],\n\t",  
-  "[*Pack Years, yr*],",
-  "[",
-  table [[which (table [,1] == "pack_years"), 2]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 3]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 4]],
-  "], [",
-  table [[which (table [,1] == "pack_years"), 5]],
-  "],\n\t",
-  "[*Respiratory Symptoms*], [], [], [], [],\n\t",
-  "[#h(1em)Cough], [",
-  table [[which (table [,1] == "cough") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "cough") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "cough") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "cough") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Dyspnea], [",
-  table [[which (table [,1] == "dyspnea") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "dyspnea") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "dyspnea") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "dyspnea") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Wheeze], [",
-  table [[which (table [,1] == "wheeze") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "wheeze") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "wheeze") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "wheeze") + 2, 5]],
-  "],\n\t",   
-  "[*Respiratory Diseases*], [], [], [], [],\n\t",
-  "[#h(1em)Asthma], [",
-  table [[which (table [,1] == "asthma") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "asthma") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "asthma") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "asthma") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Bronchiectasis], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "bronchiectasis") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "bronchiectasis") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "bronchiectasis") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Chest Wall Disorder], [",
-  table [[which (table [,1] == "chest_wall") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "chest_wall") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "chest_wall") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "chest_wall") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Chronic Obstructive Pulmonary Disease], [",
-  table [[which (table [,1] == "copd") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "copd") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "copd") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "copd") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Interstitial Lung Disease], [",
-  table [[which (table [,1] == "ild") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "ild") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "ild") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "ild") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Neuromuscular Disorder], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "neuromuscular") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "neuromuscular") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "neuromuscular") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)None], [",
-  table [[which (table [,1] == "none") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "none") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "none") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "none") + 2, 5]],
-  "],\n\t",
-  "[*Computed Tomography Findings*], [], [], [], [],\n\t",
-  "[#h(1em)Bronchial Wall Thickening], [",
-  table [[which (table [,1] == "thickening") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "thickening") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "thickening") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "thickening") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Emphysema], [",
-  table [[which (table [,1] == "emphysema") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "emphysema") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "emphysema") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "emphysema") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Honeycombing], [",
-  table [[which (table [,1] == "honeycombing") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "honeycombing") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "honeycombing") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "honeycombing") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Reticulation], [",
-  table [[which (table [,1] == "reticulation") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "reticulation") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "reticulation") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "reticulation") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Traction], [",
-  table [[which (table [,1] == "traction") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "traction") + 2, 3]],
-  "], [",  
-  table [[which (table [,1] == "traction") + 2, 4]],
-  "], [",  
-  table [[which (table [,1] == "traction") + 2, 5]],
-  "],\n\t",   
-  "[*Dynamic Lung Volumes, z-score*], [], [], [], [],\n\t",
-  "[#h(1em)FEV#sub[1]],",
-  "[",
-  table [[which (table [,1] == "fev1_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "fev1_z_score"), 5]],
-  "],\n\t",
-  "[#h(1em)FVC],",
-  "[",
-  table [[which (table [,1] == "fvc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "fvc_z_score"), 5]],
-  "],\n\t",
-  "[#h(1em)FEV#sub[1]/FVC],",
-  "[",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "fev1_fvc_z_score"), 5]],
-  "],\n\t",
-  "[*Static Lung Volumes, z-score*], [], [], [], [],\n\t",
-  "[#h(1em)TLC],",
-  "[",
-  table [[which (table [,1] == "tlc_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "tlc_z_score"), 5]],
-  "],\n\t",
-  "[#h(1em)RV],",
-  "[",
-  table [[which (table [,1] == "rv_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "rv_z_score"), 5]],
-  "],\n\t",
-  "[*Diffusing Capacity, z-score*], [], [], [], [],\n\t",
-  "[#h(1em)D#sub[LCO]],",
-  "[",
-  table [[which (table [,1] == "dlco_z_score"), 2]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 3]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 4]],
-  "], [",
-  table [[which (table [,1] == "dlco_z_score"), 5]],
-  "],\n\t",
-  "[*Interpretation*], [], [], [], [],\n\t",
-  "[#h(1em)Normal],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 1, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 1, 3]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 1, 4]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 1, 5]],
-  "],\n\t",
-  "[#h(1em)Non-Specific],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 2, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 2, 3]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 2, 4]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 2, 5]],
-  "],\n\t",
-  "[#h(1em)Obstructive],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 3, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 3, 3]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 3, 4]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 3, 5]],
-  "],\n\t",
-  "[#h(1em)Restrictive with Normal Spirometry],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 4, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 4, 3]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 4, 4]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 4, 5]],
-  "],\n\t",
-  "[#h(1em)Restrictive with Abnormal Spirometry],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 5, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 5, 3]],
-  "], [", 
-  table [[which (table [,1] == "spirometry") + 5, 4]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 5, 5]],
-  "],\n\t",
-  "[#h(1em)Mixed],",
-  "[",
-  table [[which (table [,1] == "spirometry") + 6, 2]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 6, 3]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 6, 4]],
-  "], [",
-  table [[which (table [,1] == "spirometry") + 6, 5]],
-  "],\n\t",    
-  "table.hline()\n",
-  ")",
-  sep = ""
-)
-
-write_lines (table, "../tables/e-table-8.txt")
-
-################################################################################
-## e-Table 9 - PFT Characteristics by Pulmonary Diagnostic Lab
+## e-Table 7 - PFT Characteristics by Pulmonary Diagnostic Lab
 ################################################################################
 
 data <- pfts %>%
@@ -2245,7 +243,14 @@ data <- pfts %>%
     levels = c ("1", "2", "3", "4", "5", "6"))
   ) %>% 
   filter (is.na (lab) == 0) %>%
-  mutate (lab = as.factor (lab)) %>% 
+  mutate (lab = as.factor (lab)) %>%
+  mutate (asthma = as.factor (asthma)) %>% 
+  mutate (bronchiectasis = as.factor (bronchiectasis)) %>% 
+  mutate (chest_wall = as.factor (chest_wall)) %>% 
+  mutate (copd = as.factor (copd)) %>% 
+  mutate (ild = as.factor (ild)) %>% 
+  mutate (neuromuscular = as.factor (neuromuscular)) %>% 
+  mutate (none = as.factor (none)) %>% 
   mutate (emphysema = as.factor (emphysema)) %>% 
   mutate (honeycombing = as.factor (honeycombing)) %>% 
   mutate (reticulation = as.factor (reticulation)) %>% 
@@ -2689,10 +694,10 @@ table <- paste (
   sep = ""
 )
 
-write_lines (table, "../tables/e-table-9.txt")
+write_lines (table, "../tables/e-table-7.txt")
 
 ################################################################################
-## e-table 10 - Baseline Characteristics by Ordering Specialty
+## e-table 8 - Baseline Characteristics by Ordering Specialty
 ################################################################################
 
 data <- pfts %>%
@@ -2719,6 +724,13 @@ data <- pfts %>%
   mutate (cough = as.factor (cough)) %>% 
   mutate (dyspnea = as.factor (dyspnea)) %>% 
   mutate (wheeze = as.factor (wheeze)) %>% 
+  mutate (asthma = as.factor (asthma)) %>% 
+  mutate (bronchiectasis = as.factor (bronchiectasis)) %>% 
+  mutate (chest_wall = as.factor (chest_wall)) %>% 
+  mutate (copd = as.factor (copd)) %>% 
+  mutate (ild = as.factor (ild)) %>% 
+  mutate (neuromuscular = as.factor (neuromuscular)) %>% 
+  mutate (none = as.factor (none)) %>%   
   mutate (emphysema = as.factor (emphysema)) %>% 
   mutate (honeycombing = as.factor (honeycombing)) %>% 
   mutate (reticulation = as.factor (reticulation)) %>% 
@@ -3002,10 +1014,10 @@ table <- paste (
   sep = ""
 )
 
-write_lines (table, "../tables/e-table-10.txt")
+write_lines (table, "../tables/e-table-8.txt")
 
 ################################################################################
-## e-Table 11 - Missing Data
+## e-Table 9 - Missing Data
 ################################################################################
 
 data <- matrix (nrow = 13, ncol = 2)
@@ -3294,33 +1306,41 @@ table <- paste (
   sep = ""
 )  
   
-write_lines (table, "../tables/e-table-11.txt")
+write_lines (table, "../tables/e-table-9.txt")
 
 ################################################################################
-## e-Table 12 - Characteristics Associated with Restriction with Normal
+## e-Table 10 - Demographic, Anthropometric, and Pulmonary Function Test 
+## Characteristics Associated with Restriction in Patients with Normal
 ## Spirometry
 ################################################################################
 
 data <- pfts %>%
-  filter (fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645)
+  filter (fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645) %>% 
+  mutate (age = age / 10) %>% 
+  mutate (bmi = bmi / 10) %>% 
+  mutate (pack_years = pack_years / 10)
 
 # Age
 
-model_age_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ age",
-    family = "binomial",
-    data = data
+model_age <- tidy (
+  geeglm (
+    formula = restriction ~ age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data,
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_age_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_age_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ age,
+    family = binomial (),
+    data = data,
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3328,21 +1348,25 @@ model_age_adjusted <- tidy (
 
 # Sex
 
-model_sex_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ sex",
-    family = "binomial",
-    data = data
+model_sex <- tidy (
+  geeglm (
+    formula = restriction ~ sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data,
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_sex_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_sex_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ sex,
+    family = binomial (),
+    data = data,
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3350,21 +1374,25 @@ model_sex_adjusted <- tidy (
 
 # Race
 
-model_race_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ race",
-    family = "binomial",
-    data = data
+model_race <- tidy (
+  geeglm (
+    formula = restriction ~ race + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data %>% drop_na (race),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_race_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ race + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_race_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ race,
+    family = binomial (),
+    data = data %>% drop_na (race),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3372,21 +1400,25 @@ model_race_adjusted <- tidy (
 
 # Ethnicity
 
-model_ethnicity_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ ethnicity",
-    family = "binomial",
-    data = data
+model_ethnicity <- tidy (
+  geeglm (
+    formula = restriction ~ ethnicity + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data |> drop_na (ethnicity),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_ethnicity_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ ethnicity + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_ethnicity_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ ethnicity,
+    family = binomial (),
+    data = data |> drop_na (ethnicity),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3394,21 +1426,25 @@ model_ethnicity_adjusted <- tidy (
 
 # BMI
 
-model_bmi_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ bmi",
-    family = "binomial",
-    data = data
+model_bmi <- tidy (
+  geeglm (
+    formula = restriction ~ bmi + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data,
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_bmi_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ bmi + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_bmi_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ bmi,
+    family = binomial (),
+    data = data,
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3416,21 +1452,25 @@ model_bmi_adjusted <- tidy (
 
 # Pack Years
 
-model_pack_years_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ pack_years",
-    family = "binomial",
-    data = data
+model_pack_years <- tidy (
+  geeglm (
+    formula = restriction ~ pack_years + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data %>% drop_na (pack_years),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_pack_years_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ pack_years + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_pack_years_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ pack_years,
+    family = binomial (),
+    data = data %>% drop_na (pack_years),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3438,21 +1478,25 @@ model_pack_years_adjusted <- tidy (
 
 # Bronchodilator Response
 
-model_response_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ response",
-    family = "binomial",
-    data = data
+model_response <- tidy (
+  geeglm (
+    formula = restriction ~ response + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data %>% drop_na (response),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_response_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ response + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_response_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ response,
+    family = binomial (),
+    data = data %>% drop_na (response),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3460,21 +1504,25 @@ model_response_adjusted <- tidy (
 
 # Adequate Effort
 
-model_effort_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ effort",
-    family = "binomial",
-    data = data
+model_effort <- tidy (
+  geeglm (
+    formula = restriction ~ effort + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data %>% drop_na (effort),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_effort_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ effort + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_effort_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ effort,
+    family = binomial (),
+    data = data %>% drop_na (effort),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3482,21 +1530,25 @@ model_effort_adjusted <- tidy (
 
 # Residual Volume
 
-model_rv_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ rv_z_score",
-    family = "binomial",
-    data = data
+model_rv <- tidy (
+  geeglm (
+    formula = restriction ~ rv_z_score + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data %>% drop_na (rv_z_score),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_rv_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ rv_z_score + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_rv_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ rv_z_score,
+    family = binomial (),
+    data = data %>% drop_na (rv_z_score),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3504,21 +1556,25 @@ model_rv_adjusted <- tidy (
 
 # Diffusing Capacity
 
-model_dlco_unadjusted <- tidy (
-  glm (
-    formula = "restriction ~ dlco_z_score",
-    family = "binomial",
-    data = data
+model_dlco <- tidy (
+  geeglm (
+    formula = restriction ~ dlco_z_score + age + sex + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score,
+    family = binomial (),
+    data = data %>% drop_na (dlco_z_score),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
 )
 
-model_dlco_adjusted <- tidy (
-  glm (
-    formula = "restriction ~ dlco_z_score + sex + age + height + fev1_z_score + fvc_z_score + fev1_fvc_z_score",
-    family = "binomial",
-    data = data
+model_dlco_unadjusted <- tidy (
+  geeglm (
+    formula = restriction ~ dlco_z_score,
+    family = binomial (),
+    data = data %>% drop_na (dlco_z_score),
+    id = mrn,
+    corstr = "independence"
   ),
   conf.int = TRUE,
   exponentiate = TRUE
@@ -3530,30 +1586,241 @@ table <- paste (
 	"columns: 3,\n\t",
 	"align: (left, center, center),\n\t",
 	"table.hline(),\n\t",
-	"[*Characteristic*], [*Unadjusted Odds Ratio (95% CI)*], [*Adjusted Odds Ratio (95% CI)*],\n\t",
+	"[], [*Unadjusted Odds Ratio (95% CI)*], [*Adjusted Odds Ratio (95% CI)*],\n\t",
 	"table.hline(),\n\t",
-  "[*Age, yr*],[", print_model (model_age_unadjusted), "],[", print_model (model_age_adjusted), "],\n\t",
+  "[*Age, yr*],[", print_model (model_age_unadjusted), "],[", print_model (model_age), "],\n\t",
   "[*Sex*],[],[],\n\t",
   "[#h(1em)Male],[1.00 (Reference)],[1.00 (Reference)],\n\t",
-  "[#h(1em)Female],[", print_model (model_sex_unadjusted), "],[", print_model (model_sex_adjusted), "],\n\t",
+  "[#h(1em)Female],[", print_model (model_sex_unadjusted), "],[", print_model (model_sex), "],\n\t",
   "[*Race*],[],[],\n\t",
   "[#h(1em)White],[1.00 (Reference)],[1.00 (Reference)],\n\t",
-  "[#h(1em)Black],[", print_model_line (model_race_unadjusted, 2), "],[", print_model_line (model_race_adjusted, 2), "],\n\t",
-  "[#h(1em)Asian],[", print_model_line (model_race_unadjusted, 3), "],[", print_model_line (model_race_adjusted, 3), "],\n\t",
-  "[#h(1em)Other],[", print_model_line (model_race_unadjusted, 4), "],[", print_model_line (model_race_adjusted, 4), "],\n\t",
+  "[#h(1em)Black],[", print_model_line (model_race_unadjusted, 2), "],[", print_model_line (model_race, 2), "],\n\t",
+  "[#h(1em)Asian],[", print_model_line (model_race_unadjusted, 3), "],[", print_model_line (model_race, 3), "],\n\t",
+  "[#h(1em)Other],[", print_model_line (model_race_unadjusted, 4), "],[", print_model_line (model_race, 4), "],\n\t",
   "[*Ethnicity*],[],[],\n\t",
   "[#h(1em)Hispanic],[1.00 (Reference)],[1.00 (Reference)],\n\t",
-  "[#h(1em)Not Hispanic],[", print_model_line (model_ethnicity_unadjusted, 2), "],[", print_model_line (model_ethnicity_adjusted, 2), "],\n\t",  
-  "[*BMI, kg/m#super[2]*],[", print_model (model_bmi_unadjusted), "],[", print_model (model_bmi_adjusted), "],\n\t",
-  "[*Pack Years, yr*],[", print_model (model_pack_years_unadjusted), "],[", print_model (model_pack_years_adjusted), "],\n\t",
+  "[#h(1em)Not Hispanic],[", print_model_line (model_ethnicity_unadjusted, 2), "],[", print_model_line (model_ethnicity, 2), "],\n\t",  
+  "[*BMI, kg/m#super[2]*],[", print_model (model_bmi_unadjusted), "],[", print_model (model_bmi), "],\n\t",
+  "[*Pack Years, yr*],[", print_model (model_pack_years_unadjusted), "],[", print_model (model_pack_years), "],\n\t",
   "[*Spirometry*],[],[],\n\t",
-  "[#h(1em)Bronchodilator Response],[", print_model (model_response_unadjusted), "],[", print_model (model_response_adjusted), "],\n\t",
-  "[#h(1em)Adequate Effort],[", print_model (model_effort_unadjusted), "],[", print_model (model_effort_adjusted), "],\n\t",
+  "[#h(1em)Bronchodilator Response],[", print_model (model_response_unadjusted), "],[", print_model (model_response), "],\n\t",
+  "[#h(1em)Adequate Effort],[", print_model (model_effort_unadjusted), "],[", print_model (model_effort), "],\n\t",
   "[*Static Lung Volumes*],[],[],\n\t",
-  "[#h(1em)RV, z-score],[", print_model (model_rv_unadjusted), "],[", print_model (model_rv_adjusted), "],\n\t",
+  "[#h(1em)RV, z-score],[", print_model (model_rv_unadjusted), "],[", print_model (model_rv), "],\n\t",
   "[*Diffusing Capacity*],[],[],\n\t",
-  "[#h(1em)D#sub[LCO], z-score],[", print_model (model_dlco_unadjusted), "],[", print_model (model_dlco_adjusted), "],\n\t",
+  "[#h(1em)D#sub[LCO], z-score],[", print_model (model_dlco_unadjusted), "],[", print_model (model_dlco), "],\n\t",
   "table.hline()\n",
+  ")",
+  sep = ""
+)
+
+write_lines (table, "../tables/e-table-10.txt")
+
+################################################################################
+## e-Table 11 - Clinical Characteristics Associated with Restriction in PFTs
+## with Normal Spirometry, by Adjustment
+################################################################################
+
+table <- paste (
+  "#table(\n\t",
+	"inset: (x: 6pt, y: 3pt),\n\t",
+	"columns: 3,\n\t",
+	"align: (left, center, center),\n\t",
+	"table.hline(),\n\t",
+  "[], [*Unadjusted*], [*Adjusted*],\n\t",
+	"table.hline(),\n\t",
+	"[*Respiratory Symptoms*],[], [],\n\t",
+	"[#h(1em)Cough],",
+  "[", print_model (model_cough_unadjusted), "],",
+  "[", print_model (model_cough), "],",
+  "\n\t",
+	"[#h(1em)Dyspnea],",
+  "[", print_model (model_dyspnea_unadjusted), "],",
+  "[", print_model (model_dyspnea), "],",
+  "\n\t",
+	"[#h(1em)Wheeze],",
+  "[", print_model (model_wheeze_unadjusted), "],",
+  "[", print_model (model_wheeze), "],",
+  "\n\t",
+	"[*Respiratory Diseases*],[], [],\n\t",
+	"[#h(1em)Asthma],",
+  "[", print_model (model_asthma_unadjusted), "],",
+  "[", print_model (model_asthma), "],",
+  "\n\t",
+	"[#h(1em)Bronchiectasis],",
+  "[", print_model (model_bronchiectasis_unadjusted), "],",
+  "[", print_model (model_bronchiectasis), "],",
+  "\n\t",
+	"[#h(1em)Chest Wall Disorder],",
+  "[", print_model (model_chest_wall_unadjusted), "],",
+  "[", print_model (model_chest_wall), "],",
+  "\n\t",
+	"[#h(1em)Chronic Obstructive Pulmonary Disease],",
+  "[", print_model (model_copd_unadjusted), "],",
+  "[", print_model (model_copd), "],",
+  "\n\t",
+	"[#h(1em)Interstitial Lung Disease],",
+  "[", print_model (model_ild_unadjusted), "],",
+  "[", print_model (model_ild), "],",
+  "\n\t",
+	"[#h(1em)Neuromuscular Disease],",
+  "[", print_model (model_neuromuscular_unadjusted), "],",
+  "[", print_model (model_neuromuscular), "],",
+  "\n\t",
+	"[*Chest Computed Tomography Findings*],[], [],\n\t",
+	"[#h(1em)Bronchial Wall Thickening],",
+  "[", print_model (model_thickening_unadjusted), "],",
+  "[", print_model (model_thickening), "],",
+  "\n\t",
+	"[#h(1em)Emphysema],",
+  "[", print_model (model_emphysema_unadjusted), "],",
+  "[", print_model (model_emphysema), "],",
+  "\n\t",
+	"[#h(1em)Honeycombing],",
+  "[", print_model (model_honeycombing_unadjusted), "],",
+  "[", print_model (model_honeycombing), "],",
+  "\n\t",
+	"[#h(1em)Reticulation],",
+  "[", print_model (model_reticulation_unadjusted), "],",
+  "[", print_model (model_reticulation), "],",
+  "\n\t",
+	"[#h(1em)Traction Bronchiectasis],",
+  "[", print_model (model_traction_unadjusted), "],",
+  "[", print_model (model_traction), "],",
+  "\n\t",
+	"[*Event*],[], [],\n\t",
+	"[#h(1em)ED Visit with Respiratory Complaint],",
+  "[", print_model_ph (model_ed_unadjusted), "],",
+  "[", print_model_ph (model_ed), "],",
+  "\n\t",
+	"[#h(1em)Death from Any Cause],",
+  "[", print_model_ph (model_death_unadjusted), "],",
+  "[", print_model_ph (model_death), "],",
+  "\n\t",   
+  "table.hline()\n",
+  ")",
+  sep = ""
+)
+
+write_lines (table, "../tables/e-table-11.txt")
+
+
+################################################################################
+## e-Table 12 - Clinical Characteristics Associated with Restriction in PFTs
+## with Normal Spirometry, by Sampling
+################################################################################
+
+table <- paste (
+  "#table(\n\t",
+	"inset: (x: 6pt, y: 3pt),\n\t",
+	"columns: 5,\n\t",
+	"align: (left, center, center),\n\t",
+	"table.hline(),\n\t",
+  "[], table.cell(colspan:4, [*Pulmonary Function Tests Included*]),\n\t",
+  "table.hline(start:1, end:5),\n\t",
+	"[], [*All*], [*First*], [*Last*], [*Random*],\n\t",
+	"table.hline(),\n\t",
+	"[*Respiratory Symptoms*], [], [], [], [],\n\t",
+	"[#h(1em)Cough],",
+	"[", print_model (model_cough), "],",
+	"[", print_model (model_cough_first), "],",
+	"[", print_model (model_cough_last), "],",
+	"[", print_model (model_cough_random), "],",
+  "\n\t",
+	"[#h(1em)Dyspnea],",
+	"[", print_model (model_dyspnea), "],",
+	"[", print_model (model_dyspnea_first), "],",
+	"[", print_model (model_dyspnea_last), "],",
+	"[", print_model (model_dyspnea_random), "],",
+  "\n\t",
+	"[#h(1em)Wheeze],",
+	"[", print_model (model_wheeze), "],",
+	"[", print_model (model_wheeze_first), "],",
+	"[", print_model (model_wheeze_last), "],",
+	"[", print_model (model_wheeze_random), "],",
+  "\n\t",
+	"[*Respiratory Diseases*], [], [], [], [],\n\t",
+	"[#h(1em)Asthma],",
+	"[", print_model (model_asthma), "],",
+	"[", print_model (model_asthma_first), "],",
+	"[", print_model (model_asthma_last), "],",
+	"[", print_model (model_asthma_random), "],",
+  "\n\t",
+	"[#h(1em)Bronchiectasis],",
+	"[", print_model (model_bronchiectasis), "],",
+	"[", print_model (model_bronchiectasis_first), "],",
+	"[", print_model (model_bronchiectasis_last), "],",
+	"[", print_model (model_bronchiectasis_random), "],",
+  "\n\t",
+	"[#h(1em)Chest Wall Disorder],",
+	"[", print_model (model_chest_wall), "],",
+	"[", print_model (model_chest_wall_first), "],",
+	"[", print_model (model_chest_wall_last), "],",
+	"[", print_model (model_chest_wall_random), "],",
+  "\n\t",
+	"[#h(1em)Chronic Obstructive Pulmonary Disease],",
+	"[", print_model (model_copd), "],",
+	"[", print_model (model_copd_first), "],",
+	"[", print_model (model_copd_last), "],",
+	"[", print_model (model_copd_random), "],",
+  "\n\t",
+	"[#h(1em)Interstitial Lung Disease],",
+	"[", print_model (model_ild), "],",
+	"[", print_model (model_ild_first), "],",
+	"[", print_model (model_ild_last), "],",
+	"[", print_model (model_ild_random), "],",
+  "\n\t",
+	"[#h(1em)Neuromuscular Disease],",
+	"[", print_model (model_neuromuscular), "],",
+	"[", print_model (model_neuromuscular_first), "],",
+	"[", print_model (model_neuromuscular_last), "],",
+	"[", print_model (model_neuromuscular_random), "],",
+  "\n\t",
+	"[*Chest Computed Tomography Findings*], [], [], [], [],\n\t",
+	"[#h(1em)Bronchial Wall Thickening],",
+	"[", print_model (model_thickening), "],",
+	"[", print_model (model_thickening_first), "],",
+	"[", print_model (model_thickening_last), "],",
+	"[", print_model (model_thickening_random), "],",
+  "\n\t",
+	"[#h(1em)Emphysema],",
+	"[", print_model (model_emphysema), "],",
+	"[", print_model (model_emphysema_first), "],",
+	"[", print_model (model_emphysema_last), "],",
+	"[", print_model (model_emphysema_random), "],",
+  "\n\t",
+	"[#h(1em)Honeycombing],",
+	"[", print_model (model_honeycombing), "],",
+	"[", print_model (model_honeycombing_first), "],",
+	"[", print_model (model_honeycombing_last), "],",
+	"[", print_model (model_honeycombing_random), "],",
+  "\n\t",
+	"[#h(1em)Reticulation],",
+	"[", print_model (model_reticulation), "],",
+	"[", print_model (model_reticulation_first), "],",
+	"[", print_model (model_reticulation_last), "],",
+	"[", print_model (model_reticulation_random), "],",
+  "\n\t",
+	"[#h(1em)Traction Bronchiectasis],",
+	"[", print_model (model_traction), "],",
+	"[", print_model (model_traction_first), "],",
+	"[", print_model (model_traction_last), "],",
+	"[", print_model (model_traction_random), "],",
+  "\n\t",
+	"[*Events*], [], [], [], [],\n\t",
+	"[#h(1em)ED Visit with Respiratory Complaint],",
+	"[", print_model_ph (model_ed), "],",
+	"[", print_model_ph (model_ed_first), "],",
+	"[", print_model_ph (model_ed_last), "],",
+	"[", print_model_ph (model_ed_random), "],",
+  "\n\t",
+	"[#h(1em)Death from Any Cause],",
+	"[", print_model_ph (model_death), "],",
+	"[", print_model_ph (model_death_first), "],",
+	"[", print_model_ph (model_death_last), "],",
+	"[", print_model_ph (model_death_random), "],",
+  "\n\t",    
+	"table.hline()\n",
   ")",
   sep = ""
 )
@@ -3561,8 +1828,8 @@ table <- paste (
 write_lines (table, "../tables/e-table-12.txt")
 
 ################################################################################
-## e-Table 13 - Clinical Implications of Restriction in PFTs with Normal
-## Spirometry by Sex
+## e-Table 13 - Clinical Characteristics Associated with Restriction in PFTs
+## with Normal Spirometry, by Sex
 ################################################################################
 
 table <- paste (
@@ -3574,7 +1841,7 @@ table <- paste (
   "[], table.cell(colspan: 2, [*Patient Sex*]),\n\t",
 	"table.hline(start:1, end:3),\n\t",
   "[], [*Male*], [*Female*],\n\t",
-  "[*Outcome*], [$n = ",
+  "[], [$n = ",
   comma (nrow (filter (pfts, fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 & sex == 1))),
   "$], [$n = ",
   comma (nrow (filter (pfts, fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 & sex == 2))),
@@ -3594,7 +1861,7 @@ table <- paste (
   "[#h(1em)Asthma],",
   "[",print_model (model_asthma_sex_1),"],",
   "[",print_model (model_asthma_sex_2),"],\n\t",
-  "[#h(1em)Broncheictasis],",
+  "[#h(1em)Bronchiectasis],",
   "[",print_model (model_bronchiectasis_sex_1),"],",
   "[",print_model (model_bronchiectasis_sex_2),"],\n\t",
   "[#h(1em)Chest Wall Disorder],",
@@ -3640,8 +1907,8 @@ table <- paste (
 write_lines (table, "../tables/e-table-13.txt")
 
 ################################################################################
-## e-Table 14 - Clinical Implications of Restriction in PFTs with Normal
-## Spirometry by Race
+## e-Table 14 - Clinical Characteristics Associatd with Restriction in PFTs with
+## Normal Spirometry by Race
 ################################################################################
 
 table <- paste (
@@ -3653,7 +1920,7 @@ table <- paste (
   "[], table.cell(colspan: 4, [*Adjusted Association (95% CI)*]),\n\t",
 	"table.hline(start:1, end:6),\n\t",
   "[], [*White*], [*Black*], [*Asian*], [*Other*],\n\t",
-  "[*Outcome*], [*($n = ",
+  "[], [*($n = ",
   comma (nrow (filter (pfts, fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 & race == 1))),
   "$)*], [*($n = ",
   comma (nrow (filter (pfts, fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645 & race == 2))),
@@ -3685,7 +1952,7 @@ table <- paste (
   "[",print_model (model_asthma_race_2),"],",
   "[",print_model (model_asthma_race_3),"],",
   "[",print_model (model_asthma_race_4),"],\n\t",
-  "[#h(1em)Broncheictasis],",
+  "[#h(1em)Bronchiectasis],",
   "[",print_model (model_bronchiectasis_race_1),"],",
   "[",print_model (model_bronchiectasis_race_2),"],",
   "[",print_model (model_bronchiectasis_race_3),"],",
@@ -3800,7 +2067,7 @@ table <- paste (
   "[",print_model (model_asthma_lab_2),"],",
   "[",print_model (model_asthma_lab_3),"],",
   "[",print_model (model_asthma_lab_4),"],\n\t",
-  "[#h(1em)Broncheictasis],",
+  "[#h(1em)Bronchiectasis],",
   "[",print_model (model_bronchiectasis_lab_1),"],",
   "[",print_model (model_bronchiectasis_lab_2),"],",
   "[",print_model (model_bronchiectasis_lab_3),"],",
@@ -3903,7 +2170,7 @@ table <- paste (
   "[#h(1em)Asthma],",
   "[",print_model (model_asthma_specialty_1),"],",
   "[",print_model (model_asthma_specialty_2),"],\n\t",
-  "[#h(1em)Broncheictasis],",
+  "[#h(1em)Bronchiectasis],",
   "[",print_model (model_bronchiectasis_specialty_1),"],",
   "[",print_model (model_bronchiectasis_specialty_2),"],\n\t",
   "[#h(1em)Chest Wall Disorder],",
@@ -3949,55 +2216,150 @@ table <- paste (
 write_lines (table, "../tables/e-table-16.txt")
 
 ################################################################################
-## e-Table 17 - Clinical Implications of Normal Spirometry in PFTs with
-## Restriction
+## e-Table 17 - Multiple Imputation Analysis for Missing Data
 ################################################################################
+
+data <- pfts %>%
+  filter (fvc_z_score >= -1.645 & fev1_fvc_z_score >= -1.645) %>%
+  select (
+    mrn,
+    date,
+    lab,
+    age,
+    sex,
+    height,
+    weight,
+    bmi,
+    race,
+    ethnicity,
+    pack_years,
+    cough,
+    dyspnea,
+    wheeze,
+    fev1_z_score,
+    fvc_z_score,
+    fev1_fvc_z_score,
+    tlc_z_score,
+    rv_z_score,
+    dlco_z_score,
+    kco_z_score,
+    source,
+    asthma,
+    bronchiectasis,
+    chest_wall,
+    copd,
+    ild,
+    neuromuscular,
+    emphysema,
+    honeycombing,
+    reticulation,
+    thickening,
+    traction,
+    restriction
+  ) %>%
+  mutate (cough = as.logical (cough)) %>%
+  mutate (dyspnea = as.logical (dyspnea)) %>%
+  mutate (wheeze = as.logical (wheeze)) %>%
+  mutate (asthma = as.logical (asthma)) %>%
+  mutate (bronchiectasis = as.logical (bronchiectasis)) %>%
+  mutate (chest_wall = as.logical (chest_wall)) %>%
+  mutate (copd = as.logical (copd)) %>%
+  mutate (ild = as.logical (ild)) %>%
+  mutate (neuromuscular = as.logical (neuromuscular)) %>%
+  mutate (emphysema = as.logical (emphysema)) %>%
+  mutate (honeycombing = as.logical (honeycombing)) %>%
+  mutate (reticulation = as.logical (reticulation)) %>%
+  mutate (thickening = as.logical (thickening)) %>%
+  mutate (traction = as.logical (traction)) %>%
+  mutate (restriction = as.logical (restriction))
+
+method <- make.method (data)
+
+method ["mrn"]    <- ""
+method ["date"]   <- ""
+method ["source"] <- ""
+
+pmm_vars <- c(
+  "age", "height", "weight", "bmi", "pack_years",
+  "fev1_z_score", "fvc_z_score", "fev1_fvc_z_score", "tlc_z_score",
+  "rv_z_score", "dlco_z_score", "kco_z_score"
+)
+method [pmm_vars] <- "pmm"
+
+method ["race"]      <- "polyreg"
+method ["ethnicity"] <- "polyreg"
+method ["lab"] <- "polyreg"
+
+binary_vars <- c(
+  "sex", "cough", "dyspnea", "wheeze",
+  "asthma", "bronchiectasis", "chest_wall", "copd", "ild",
+  "neuromuscular", "emphysema", "honeycombing",
+  "reticulation", "thickening", "traction", "restriction"
+)
+
+method [binary_vars] <- "logreg"
+
+predictors <- make.predictorMatrix (data)
+
+predictors [, c("mrn", "date")] <- 0
+
+imputation <- mice(
+  data,
+  method = method,
+  predictorMatrix = predictors,
+  m = 50,    # 50 imputed datasets
+  maxit = 20,    # 20 iterations
+  seed = 42,
+  printFlag = FALSE
+)
+
+data_imputed <- complete (imputation, action = "all")
+
+results <- character (14)
+
+results [1] <- get_result_imputed (data_imputed, "cough")
+results [2] <- get_result_imputed (data_imputed, "dyspnea")
+results [3] <- get_result_imputed (data_imputed, "wheeze")
+results [4] <- get_result_imputed (data_imputed, "asthma")
+results [5] <- get_result_imputed (data_imputed, "bronchiectasis")
+results [6] <- get_result_imputed (data_imputed, "chest_wall")
+results [7] <- get_result_imputed (data_imputed, "copd")
+results [8] <- get_result_imputed (data_imputed, "ild")
+results [9] <- get_result_imputed (data_imputed, "neuromuscular")
+results [10] <- get_result_imputed (data_imputed, "thickening")
+results [11] <- get_result_imputed (data_imputed, "emphysema")
+results [12] <- get_result_imputed (data_imputed, "honeycombing")
+results [13] <- get_result_imputed (data_imputed, "reticulation")
+results [14] <- get_result_imputed (data_imputed, "traction")
 
 table <- paste (
   "#table(\n\t",
-  "inset: (x: 4pt, y: 4pt),\n\t",
-  "columns: 2,\n\t",
-  "align: (left, center),\n\t",
-  "table.hline(),\n\t",
-  "[*Outcome*], [*Adjusted Association (95% CI)*],\n\t",
-  "table.hline(),\n\t",
-  "[*Respiratory Symptoms*], [],\n\t",
-  "[#h(1em)Cough],",
-  "[",print_model (model_cough_restriction),"],\n\t",  
-  "[#h(1em)Dyspnea],",
-  "[",print_model (model_dyspnea_restriction),"],\n\t", 
-  "[#h(1em)Wheeze],",
-  "[",print_model (model_wheeze_restriction),"],\n\t", 
-  "[*Respiratory Disease Diagnoses*], [],\n\t",
-  "[#h(1em)Asthma],",
-  "[",print_model (model_asthma_restriction),"],\n\t", 
-  "[#h(1em)Broncheictasis],",
-  "[",print_model (model_bronchiectasis_restriction),"],\n\t", 
-  "[#h(1em)Chest Wall Disorder],",
-  "[",print_model (model_chest_wall_restriction),"],\n\t", 
-  "[#h(1em)Chronic Obstructive Pulmonary Disease],",
-  "[",print_model (model_copd_restriction),"],\n\t", 
-  "[#h(1em)Interstitial Lung Disease],",
-  "[",print_model (model_ild_restriction),"],\n\t", 
-  "[#h(1em)Neuromuscular Disorder],",
-  "[",print_model (model_neuromuscular_restriction),"],\n\t", 
-  "[*Chest Computed Tomography Findings*], [],\n\t",
-  "[#h(1em)Bronchial Wall Thickening],",
-  "[",print_model (model_thickening_restriction),"],\n\t", 
-  "[#h(1em)Emphysema],",
-  "[",print_model (model_emphysema_restriction),"],\n\t", 
-  "[#h(1em)Honeycombing],",
-  "[",print_model (model_honeycombing_restriction),"],\n\t",
-  "[#h(1em)Reticulation],",
-  "[",print_model (model_reticulation_restriction),"],\n\t", 
-  "[#h(1em)Traction Bronchiectasis],",
-  "[",print_model (model_traction_restriction),"],\n\t", 
-  "[*Events*], [],\n\t",
-  "[#h(1em)ED Visit with Respiratory Complaint],",
-  "[",print_model_ph (model_ed_restriction),"],\n\t",  
-  "[#h(1em)Death from Any Cause],",
-  "[",print_model_ph (model_death_restriction),"],\n\t",   
-  "table.hline()\n",
+	  "inset: (x: 10pt, y: 3pt),\n\t",
+	  "columns: 4,\n\t",
+	  "align: (left, center, center, center),\n\t",
+	  "table.hline(),\n\t",
+	  "[], [*Excluding Missing Data*], [], [*Imputing Missing Data*],\n\t",
+	  "table.hline(start:1, end:2), table.hline(start:3, end:4),\n\t",
+	  "[*Outcome*], [*Adjusted Odds Ratio (95% CI)*], [], [*Adjusted Odds Ratio (95% CI)*],\n\t",
+	  "table.hline(),\n\t",
+    "[*Respiratory Symptoms*], [], [], [],\n\t",
+	  "[#h(1em)Cough], [", print_model (model_cough), "], [], [", results [1], "],\n\t",
+	  "[#h(1em)Dyspnea], [", print_model (model_dyspnea), "], [], [", results [2], "],\n\t",
+	  "[#h(1em)Wheeze], [", print_model (model_wheeze), "], [], [", results [3], "],\n\t",
+    "[*Respiratory Diseases*], [], [], [],\n\t",
+	  "[#h(1em)Asthma], [", print_model (model_asthma), "], [], [", results [4], "],\n\t",
+	  "[#h(1em)Bronchiectasis], [", print_model (model_bronchiectasis), "], [], [", results [5], "],\n\t",
+	  "[#h(1em)Chest Wall Disorder], [", print_model (model_chest_wall), "], [], [", results [6], "],\n\t",
+	  "[#h(1em)Chronic Obstructive Pulmonary Disease], [", print_model (model_copd), "], [], [", results [7], "],\n\t",
+	  "[#h(1em)Interstitial Lung Disease], [", print_model (model_ild), "], [], [", results [8], "],\n\t",
+	  "[#h(1em)Neuromuscular Disorder], [", print_model (model_neuromuscular), "], [], [", results [9], "],\n\t",
+    "[*Computed Tomography Findings*], [], [], [],\n\t",
+	  "[#h(1em)Bronchial Wall Thickening], [", print_model (model_thickening), "], [], [", results [10], "],\n\t",
+	  "[#h(1em)Emphysema], [", print_model (model_emphysema), "], [], [", results [11], "],\n\t",
+	  "[#h(1em)Honeycombing], [", print_model (model_honeycombing), "], [], [", results [12], "],\n\t",
+	  "[#h(1em)Reticulation], [", print_model (model_reticulation), "], [], [", results [13], "],\n\t",
+	  "[#h(1em)Traction Bronchiectasis], [", print_model (model_traction), "], [], [", results [14], "],\n\t",
+	  "table.hline()\n",
   ")",
   sep = ""
 )
@@ -4005,7 +2367,65 @@ table <- paste (
 write_lines (table, "../tables/e-table-17.txt")
 
 ################################################################################
-## e-Table 18 - Differences in the Association of Respiratory Diseases with
+## e-Table 18 - Tipping Point Analysis for Missing Data
+################################################################################
+
+results <- matrix (data = NA, nrow = 14, ncol = 6)
+
+results [1,] <- get_tipping_point (pfts, "cough")
+results [2,] <- get_tipping_point (pfts, "dyspnea")
+results [3,] <- get_tipping_point (pfts, "wheeze")
+results [4,] <- get_tipping_point (pfts, "asthma")
+results [5,] <- get_tipping_point (pfts, "bronchiectasis")
+results [6,] <- get_tipping_point (pfts, "chest_wall")
+results [7,] <- get_tipping_point (pfts, "copd")
+results [8,] <- get_tipping_point (pfts, "ild")
+results [9,] <- get_tipping_point (pfts, "neuromuscular")
+results [10,] <- get_tipping_point (pfts, "thickening")
+results [11,] <- get_tipping_point (pfts, "emphysema")
+results [12,] <- get_tipping_point (pfts, "honeycombing")
+results [13,] <- get_tipping_point (pfts, "reticulation")
+results [14,] <- get_tipping_point (pfts, "traction")
+
+table <- paste (
+  "#table(\n\t",
+	"inset: (x: 6pt, y: 3pt),\n\t",
+	"columns: 8,\n\t",
+	"align: (left, center, center, center, center, center, center, center),\n\t",
+	"table.hline(),\n\t",
+  "[], table.cell(colspan: 3, [*Results Observed in PFTs with Normal Spirometry*]), [], table.cell(colspan: 3, [*Results Needed in PFTs with Normal Spirometry*]),\n\t",
+  "[], table.cell(colspan: 3, [*and Documented Outcomes*]), [], table.cell(colspan: 3, [*and Missing Outcomes to Lose Statistical Significance*]),\n\t",
+  "table.hline(start:1, end:4), table.hline(start:5, end:8),\n\t",
+  "[], [*Prevalence of*], [*Prevalence of*], [], [], [*Prevalence of*], [*Prevalence of*], [],\n\t",
+  "[], [*Outcome in PFTs*], [*Outcome in PFTs*], [*Odds Ratio*], [], [*Outcome in PFTs*], [*Outcome in PFTs*], [*Odds Ratio*],\n\t",
+  "[*Outcome*], [*with Restriction*], [*without Restriction*], [*of Outcome*], [], [*with Restriction*], [*without Restriction*], [*of Outcome*],\n\t",
+  "table.hline(),\n\t",
+  "table.cell(colspan: 8, [*Respiratory Symptoms*]),\n\t",
+  print_tipping_point ("Cough", results [1,]),
+  print_tipping_point ("Dyspnea", results [2,]),
+  print_tipping_point ("Wheeze", results [3,]),
+  "table.cell(colspan: 8, [*Respiratory Diseases*]),\n\t",
+  print_tipping_point ("Asthma", results [4,]),
+  print_tipping_point ("Bronchiectasis", results [5,]),
+  print_tipping_point ("Chest Wall Disorder", results [6,]),
+  print_tipping_point ("Chronic Obstructive Pulmonary Disease", results [7,]),
+  print_tipping_point ("Interstitial Lung Disease", results [8,]),
+  print_tipping_point ("Neuromuscular Disorder", results [9,]),
+  "table.cell(colspan: 8, [*Chest Computed Tomography Findings*]),\n\t",
+  print_tipping_point ("Bronchial Wall Thickening", results [10,]),
+  print_tipping_point ("Emphysema", results [11,]),
+  print_tipping_point ("Honeycombing", results [12,]),
+  print_tipping_point ("Reticulation", results [13,]),
+  print_tipping_point ("Traction Bronchiectasis", results [14,]),  
+	"table.hline()\n",
+  ")",
+  sep = ""
+)
+
+write_lines (table, "../tables/e-table-18.txt")
+
+################################################################################
+## e-Table 19 - Differences in the Association of Respiratory Diseases with
 ## Restriction in PFTs with Normal Spirometry Using the MAP Algorithm versus the
 ## Presence of at least One ICD-10 Code
 ################################################################################
@@ -4023,7 +2443,7 @@ table <- paste (
   "[#h(1em)Asthma],",
   "[",print_model (model_asthma),"],",
   "[",print_model (model_asthma_icd),"],\n\t",
-  "[#h(1em)Broncheictasis],",
+  "[#h(1em)Bronchiectasis],",
   "[",print_model (model_bronchiectasis),"],",
   "[",print_model (model_bronchiectasis_icd),"],\n\t",
   "[#h(1em)Chest Wall Disorder],",
@@ -4043,10 +2463,10 @@ table <- paste (
   sep = ""
 )
 
-write_lines (table, "../tables/e-table-18.txt")
+write_lines (table, "../tables/e-table-19.txt")
 
 ################################################################################
-## e-Table 19 - Differences in Outcomes Associated with Restriction in PFTs with
+## e-Table 20 - Differences in Outcomes Associated with Restriction in PFTs with
 ## Normal Spirometry when Normal Spirometry Is Defined with Race-Specific versus
 ## Race-Neutral Reference Equations
 ################################################################################
@@ -4075,7 +2495,7 @@ table <- paste (
   "[#h(1em)Asthma],",
   "[",print_model (model_asthma),"],",
   "[",print_model (model_asthma_specific),"],\n\t",
-  "[#h(1em)Broncheictasis],",
+  "[#h(1em)Bronchiectasis],",
   "[",print_model (model_bronchiectasis),"],",
   "[",print_model (model_bronchiectasis_specific),"],\n\t",
   "[#h(1em)Chest Wall Disorder],",
@@ -4118,10 +2538,10 @@ table <- paste (
   sep = ""
 )
 
-write_lines (table, "../tables/e-table-19.txt")
+write_lines (table, "../tables/e-table-20.txt")
 
 ################################################################################
-## e-Table 20 - Differences in Outcomes Associated with Restriction in PFTs with
+## e-Table 21 - Differences in Outcomes Associated with Restriction in PFTs with
 ## Normal Spirometry when Normal Spirometry Is Defined with Race-Specific versus
 ## Race-Neutral Reference Equations, by Race
 ################################################################################
@@ -4243,4 +2663,4 @@ table <- paste (
   sep = ""
 )
 
-write_lines (table, "../tables/e-table-20.txt")
+write_lines (table, "../tables/e-table-21.txt")

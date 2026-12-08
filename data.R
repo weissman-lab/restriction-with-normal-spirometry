@@ -17,7 +17,7 @@ pfts_breeze <- rbind (
   read_csv ("../data/breeze_2023.csv")
 )
 
-pfts_breeze <- pfts_breeze %>% 
+pfts_breeze <- pfts_breeze %>%
   select (
     mrn,
     last_name,
@@ -51,7 +51,7 @@ pfts_breeze <- pfts_breeze %>%
     TRUE ~ 0)
   ) %>%
   mutate (height = height * 2.54) %>% # convert inches to centimeters
-  mutate (weight = weight * 0.453592) %>% # convert pounds to kilograms  
+  mutate (weight = weight * 0.453592) %>% # convert pounds to kilograms
   mutate (source = "breeze")
 
 ################################################################################
@@ -75,15 +75,15 @@ pfts_reference <- rbind (
   pfts_reference_pre_2020,
   pfts_reference_2020,
   pfts_reference_2021_part_1,
-  pfts_reference_2021_part_2,  
+  pfts_reference_2021_part_2,
   pfts_reference_2022_part_1,
-  pfts_reference_2022_part_2,  
+  pfts_reference_2022_part_2,
   pfts_reference_2023_part_1,
-  pfts_reference_2023_part_2,  
+  pfts_reference_2023_part_2,
   pfts_reference_2024_part_1,
-  pfts_reference_2024_part_2,  
+  pfts_reference_2024_part_2,
   pfts_reference_2025_part_1,
-  pfts_reference_2025_part_2  
+  pfts_reference_2025_part_2
 )
 
 rm (pfts_reference_pre_2020)
@@ -99,7 +99,7 @@ rm (pfts_reference_2024_part_2)
 rm (pfts_reference_2025_part_1)
 rm (pfts_reference_2025_part_2)
 
-pfts_reference <- pfts_reference %>% 
+pfts_reference <- pfts_reference %>%
   select (
     mrn = `Patient ID`,
     last_name = Name,
@@ -111,7 +111,7 @@ pfts_reference <- pfts_reference %>%
     age = Age,
     sex = BiologicalGender,
     height = Height,
-    weight = Weight,    
+    weight = Weight,
     pre = LevelType,
     fev1_predicted = `FEV 1 PRED`,
     fev1_percent_predicted = `FEV 1 %PRED`,
@@ -131,62 +131,62 @@ pfts_reference <- pfts_reference %>%
     kco_percent_predicted = `DLCO_SB / VA %PRED`,
     va_predicted = `VA PRED`,
     va_percent_predicted = `VA %PRED`
-  ) %>% 
-  mutate (dob = mdy_hms (dob)) %>% 
-  mutate (dob = as_date (dob)) %>%   
+  ) %>%
+  mutate (dob = mdy_hms (dob)) %>%
+  mutate (dob = as_date (dob)) %>%
   mutate (last_name = str_to_lower (last_name)) %>%
-  mutate (first_name = str_to_lower (first_name)) %>% 
+  mutate (first_name = str_to_lower (first_name)) %>%
   mutate (middle_name = str_to_lower (middle_name)) %>%
   mutate (age = as.integer (age)) %>%
   mutate (sex = case_when (sex == "male" ~ 1, sex == "female" ~ 2)) %>%
-  mutate (sex = as.factor (sex)) %>% 
-  mutate (height = as.double (height)) %>% 
+  mutate (sex = as.factor (sex)) %>%
+  mutate (height = as.double (height)) %>%
   mutate (height = height * 100) %>%
   mutate (weight = as.double (weight)) %>%
   mutate (date = mdy_hms (date)) %>%
   mutate (date = as_date (date)) %>%
-  mutate (fev1_predicted = as.double (fev1_predicted)) %>% 
-  mutate (fev1_percent_predicted = as.double (fev1_percent_predicted)) %>% 
-  mutate (fvc_predicted = as.double (fvc_predicted)) %>% 
-  mutate (fvc_percent_predicted = as.double (fvc_percent_predicted)) %>% 
-  mutate (fev1_fvc_predicted = as.double (fev1_fvc_predicted)) %>% 
-  mutate (fev1_fvc_percent_predicted = as.double (fev1_fvc_percent_predicted)) %>% 
+  mutate (fev1_predicted = as.double (fev1_predicted)) %>%
+  mutate (fev1_percent_predicted = as.double (fev1_percent_predicted)) %>%
+  mutate (fvc_predicted = as.double (fvc_predicted)) %>%
+  mutate (fvc_percent_predicted = as.double (fvc_percent_predicted)) %>%
+  mutate (fev1_fvc_predicted = as.double (fev1_fvc_predicted)) %>%
+  mutate (fev1_fvc_percent_predicted = as.double (fev1_fvc_percent_predicted)) %>%
   mutate (tlc_predicted = as.double (tlc_predicted)) %>%
-  mutate (tlc_percent_predicted = as.double (tlc_percent_predicted)) %>% 
+  mutate (tlc_percent_predicted = as.double (tlc_percent_predicted)) %>%
   mutate (rv_predicted = as.double (rv_predicted)) %>%
-  mutate (rv_percent_predicted = as.double (rv_percent_predicted)) %>% 
+  mutate (rv_percent_predicted = as.double (rv_percent_predicted)) %>%
   mutate (dlco_predicted = as.double (dlco_predicted)) %>%
-  mutate (dlco_percent_predicted = as.double (dlco_percent_predicted)) %>% 
+  mutate (dlco_percent_predicted = as.double (dlco_percent_predicted)) %>%
   mutate (kco_predicted = as.double (kco_predicted)) %>%
-  mutate (kco_percent_predicted = as.double (kco_percent_predicted)) %>% 
-  mutate (va_predicted = as.double (va_predicted)) %>% 
-  mutate (va_percent_predicted = as.double (va_percent_predicted)) %>% 
-  mutate (fev1 = fev1_predicted * fev1_percent_predicted / 100) %>% 
-  mutate (fvc = fvc_predicted * fvc_percent_predicted / 100) %>% 
-  mutate (fev1_fvc = fev1_fvc_predicted * fev1_fvc_percent_predicted / 100) %>% 
-  mutate (tlc = tlc_predicted * tlc_percent_predicted / 100) %>% 
-  mutate (rv = rv_predicted * rv_percent_predicted / 100) %>% 
-  mutate (dlco = dlco_predicted * 2.987 * dlco_percent_predicted / 100) %>% 
-  mutate (kco = kco_predicted * 2.987 * kco_percent_predicted / 100) %>% 
+  mutate (kco_percent_predicted = as.double (kco_percent_predicted)) %>%
+  mutate (va_predicted = as.double (va_predicted)) %>%
+  mutate (va_percent_predicted = as.double (va_percent_predicted)) %>%
+  mutate (fev1 = fev1_predicted * fev1_percent_predicted / 100) %>%
+  mutate (fvc = fvc_predicted * fvc_percent_predicted / 100) %>%
+  mutate (fev1_fvc = fev1_fvc_predicted * fev1_fvc_percent_predicted / 100) %>%
+  mutate (tlc = tlc_predicted * tlc_percent_predicted / 100) %>%
+  mutate (rv = rv_predicted * rv_percent_predicted / 100) %>%
+  mutate (dlco = dlco_predicted * 2.987 * dlco_percent_predicted / 100) %>%
+  mutate (kco = kco_predicted * 2.987 * kco_percent_predicted / 100) %>%
   mutate (va = va_predicted * va_percent_predicted / 100) %>%
-  mutate (fev1 = round (fev1, digits = 2)) %>% 
+  mutate (fev1 = round (fev1, digits = 2)) %>%
   mutate (fvc = round (fvc, digits = 2)) %>%
-  mutate (fev1_fvc = round (fev1_fvc, digits = 2)) %>% 
-  mutate (tlc = round (tlc, digits = 2)) %>% 
-  mutate (rv = round (rv, digits = 2)) %>% 
-  mutate (dlco = round (dlco, digits = 2)) %>% 
-  mutate (kco = round (kco, digits = 2)) %>%   
+  mutate (fev1_fvc = round (fev1_fvc, digits = 2)) %>%
+  mutate (tlc = round (tlc, digits = 2)) %>%
+  mutate (rv = round (rv, digits = 2)) %>%
+  mutate (dlco = round (dlco, digits = 2)) %>%
+  mutate (kco = round (kco, digits = 2)) %>%
   mutate (va = round (va, digits = 2))
 
 # Pre-Bronchodilator Data
 
-pfts_pre <- pfts_reference %>% 
+pfts_pre <- pfts_reference %>%
   filter (pre == 1)
 
 # Post-Bronchodilator Data
 
-pfts_post <- pfts_reference %>% 
-  filter (pre == 2) %>% 
+pfts_post <- pfts_reference %>%
+  filter (pre == 2) %>%
   select (
     mrn,
     dob,
@@ -203,7 +203,7 @@ rm (pfts_reference)
 
 # Combine Pre- and Post-Bronchodilator Data
 
-pfts_vyaire <- pfts_pre %>% 
+pfts_vyaire <- pfts_pre %>%
   left_join (pfts_post, by = c (
     "mrn",
     "last_name",
@@ -212,13 +212,13 @@ pfts_vyaire <- pfts_pre %>%
     "dob",
     "date")
   ) %>%
-  mutate (pack_years = NA) %>% 
-  mutate (cough = NA) %>% 
-  mutate (dyspnea = NA) %>% 
+  mutate (pack_years = NA) %>%
+  mutate (cough = NA) %>%
+  mutate (dyspnea = NA) %>%
   mutate (wheeze = NA) %>%
   mutate (diagnosis = NA) %>%
-  mutate (comments = NA) %>% 
-  mutate (source = "vyaire") %>% 
+  mutate (comments = NA) %>%
+  mutate (source = "vyaire") %>%
   select (
     mrn,
     last_name,
@@ -247,7 +247,7 @@ pfts_vyaire <- pfts_pre %>%
     va,
     comments,
     source
-  )   
+  )
 
 rm (pfts_pre)
 rm (pfts_post)
@@ -263,19 +263,19 @@ pfts_all <- rbind (pfts_breeze, pfts_vyaire)
 ################################################################################
 
 # HUP MRNS
-mrns <- read_csv ("../data/mrns.csv") %>% 
-  select (last_name, first_name, dob, hup_mrn) %>% 
-  mutate (last_name = tolower (last_name)) %>% 
-  mutate (first_name = tolower (first_name)) %>% 
+mrns <- read_csv ("../data/mrns.csv") %>%
+  select (last_name, first_name, dob, hup_mrn) %>%
+  mutate (last_name = tolower (last_name)) %>%
+  mutate (first_name = tolower (first_name)) %>%
   distinct ()
 
 pfts_all <- pfts_all %>%
-  mutate (last_name = tolower (last_name)) %>% 
-  mutate (first_name = tolower (first_name)) %>% 
-  left_join (mrns, by = c ("last_name", "first_name", "dob")) %>% 
-  filter (is.na (hup_mrn) == 0) %>% 
-  mutate (mrn = hup_mrn) %>% 
-  select (-hup_mrn) %>% 
+  mutate (last_name = tolower (last_name)) %>%
+  mutate (first_name = tolower (first_name)) %>%
+  left_join (mrns, by = c ("last_name", "first_name", "dob")) %>%
+  filter (is.na (hup_mrn) == 0) %>%
+  mutate (mrn = hup_mrn) %>%
+  select (-hup_mrn) %>%
   distinct (dob, last_name, first_name, date, .keep_all = TRUE)
 
 ################################################################################
@@ -283,8 +283,8 @@ pfts_all <- pfts_all %>%
 ################################################################################
 
 pfts <- pfts_all %>%
-  filter (age > 0 & (sex == 1 | sex == 2)) %>% 
-  filter (height > 50 & weight > 25) %>% 
+  filter (age > 0 & (sex == 1 | sex == 2)) %>%
+  filter (height > 50 & weight > 25) %>%
   filter (fev1 > 0 & fvc > 0) %>%
   filter (tlc > 0 & tlc < 20) %>%
   filter (age >= 18 & age <= 80)
@@ -294,7 +294,7 @@ pfts <- pfts_all %>%
 ## Add Race and Ethnicity Data
 ################################################################################
 
-race <- read_parquet ("../data/race.parquet") %>% 
+race <- read_parquet ("../data/race.parquet") %>%
   select (
     mrn = pat_mrn_id,
     race = race1,
@@ -308,7 +308,7 @@ pfts <- pfts %>%
 ## Interpret Data
 ################################################################################
 
-pfts <- pfts %>% 
+pfts <- pfts %>%
   mutate (fev1_fvc = fev1 / fvc, .after = fvc) %>%
   mutate (bmi = weight / (height / 100)^2) %>%
   mutate (sex = as.factor (sex)) %>%
@@ -327,8 +327,8 @@ pfts <- pfts %>%
   mutate (ethnicity = case_when (
     ethnicity == "Hispanic Latino" ~ 1, # "Hispanic"
     ethnicity == "Not Hispanic or Latino" ~ 2) # Not Hispanic
-  ) %>% 
-  mutate (ethnicity = as.factor (ethnicity)) %>% 
+  ) %>%
+  mutate (ethnicity = as.factor (ethnicity)) %>%
   mutate (lab = case_when (
     lab == "HUP" |
     lab == "University of Pennsylvania Health System" |
@@ -351,19 +351,19 @@ pfts <- pfts %>%
     lab == "PMWS" |
     lab == "PMWS 9th Floor" ~ 3,
     lab == "CCH" ~ 4)
-  ) %>% 
-  mutate (lab = as.factor (lab)) %>% 
+  ) %>%
+  mutate (lab = as.factor (lab)) %>%
   rowwise () %>%
   mutate (fev1_z_score = get_z_score (age, height, sex, "fev1", fev1), .after = fev1) %>%
-  mutate (fev1_z_score_2012 = get_z_score_2012 (age, height, sex, race, "fev1", fev1), .after = fev1_z_score) %>% 
+  mutate (fev1_z_score_2012 = get_z_score_2012 (age, height, sex, race, "fev1", fev1), .after = fev1_z_score) %>%
   mutate (fev1_predicted = get_mu (age, height, sex, "fev1"), .after = fev1_z_score_2012) %>%
-  mutate (fev1_predicted_2012 = get_mu_2012 (age, height, sex, race, "fev1"), .after = fev1_predicted) %>% 
+  mutate (fev1_predicted_2012 = get_mu_2012 (age, height, sex, race, "fev1"), .after = fev1_predicted) %>%
   mutate (fvc_z_score = get_z_score (age, height, sex, "fvc", fvc), .after = fvc) %>%
-  mutate (fvc_z_score_2012 = get_z_score_2012 (age, height, sex, race, "fvc", fvc), .after = fvc_z_score) %>% 
+  mutate (fvc_z_score_2012 = get_z_score_2012 (age, height, sex, race, "fvc", fvc), .after = fvc_z_score) %>%
   mutate (fvc_predicted = get_mu (age, height, sex, "fvc"), .after = fvc_z_score_2012) %>%
-  mutate (fvc_predicted_2012 = get_mu_2012 (age, height, sex, race, "fvc"), .after = fvc_predicted) %>% 
+  mutate (fvc_predicted_2012 = get_mu_2012 (age, height, sex, race, "fvc"), .after = fvc_predicted) %>%
   mutate (fev1_fvc_z_score = get_z_score (age, height, sex, "fev1/fvc", fev1_fvc), .after = fev1_fvc) %>%
-  mutate (fev1_fvc_z_score_2012 = get_z_score_2012 (age, height, sex, race, "fev1/fvc", fev1_fvc), .after = fev1_fvc_z_score) %>% 
+  mutate (fev1_fvc_z_score_2012 = get_z_score_2012 (age, height, sex, race, "fev1/fvc", fev1_fvc), .after = fev1_fvc_z_score) %>%
   mutate (tlc_z_score = get_z_score (age, height, sex, "tlc", tlc), .after = tlc) %>%
   mutate (rv_z_score = get_z_score (age, height, sex, "rv", rv), .after = rv) %>%
   mutate (dlco_z_score = get_z_score (age, height, sex, "dlco", dlco), .after = dlco) %>%
@@ -371,9 +371,9 @@ pfts <- pfts %>%
   mutate (va_z_score = get_z_score (age, height, sex, "va", va), .after = va) %>%
   mutate (interpretation = case_when (
     fev1_z_score < -1.645 & fvc_z_score < -1.645 & fev1_fvc_z_score >= -1.645 &
-      tlc_z_score >= -1.645 ~ "Non-Specific",    
+      tlc_z_score >= -1.645 ~ "Non-Specific",
     fev1_fvc_z_score < -1.645 & tlc_z_score >= -1.645 ~ "Obstructive",
-    fev1_fvc_z_score >= -1.645 & fvc_z_score >= -1.645 & 
+    fev1_fvc_z_score >= -1.645 & fvc_z_score >= -1.645 &
       tlc_z_score < -1.645 ~ "Restrictive with Normal Spirometry",
     fev1_fvc_z_score >= -1.645 & fvc_z_score < -1.645 &
       tlc_z_score < -1.645 ~ "Restrictive with Abnormal Spirometry",
@@ -390,9 +390,9 @@ pfts <- pfts %>%
   ) %>%
   mutate (interpretation_2012 = case_when (
     fev1_z_score_2012 < -1.645 & fvc_z_score_2012 < -1.645 & fev1_fvc_z_score_2012 >= -1.645 &
-      tlc_z_score >= -1.645 ~ "Non-Specific",    
+      tlc_z_score >= -1.645 ~ "Non-Specific",
     fev1_fvc_z_score_2012 < -1.645 & tlc_z_score >= -1.645 ~ "Obstructive",
-    fev1_fvc_z_score_2012 >= -1.645 & fvc_z_score_2012 >= -1.645 & 
+    fev1_fvc_z_score_2012 >= -1.645 & fvc_z_score_2012 >= -1.645 &
       tlc_z_score < -1.645 ~ "Restrictive with Normal Spirometry",
     fev1_fvc_z_score_2012 >= -1.645 & fvc_z_score_2012 < -1.645 &
       tlc_z_score < -1.645 ~ "Restrictive with Abnormal Spirometry",
@@ -406,9 +406,9 @@ pfts <- pfts %>%
     "Restrictive with Normal Spirometry",
     "Restrictive with Abnormal Spirometry",
     "Mixed"))
-  ) %>%  
+  ) %>%
   ungroup () %>%
-  group_by (mrn) %>% 
+  group_by (mrn) %>%
   mutate (pack_years = max (pack_years)) %>%
   ungroup () %>%
   mutate (restriction = case_when (tlc_z_score < -1.645 ~ 1, TRUE ~ 0)) %>%
@@ -419,10 +419,10 @@ pfts <- pfts %>%
   ) %>%
   mutate (response_2012 = get_response (fev1, fvc, fev1_post, fvc_post,
     fev1_predicted_2012, fvc_predicted_2012), .after = response
-  ) %>% 
+  ) %>%
   ungroup () %>%
   mutate (response = as.factor (response)) %>%
-  mutate (response_2012 = as.factor (response_2012)) %>% 
+  mutate (response_2012 = as.factor (response_2012)) %>%
   mutate (comments = str_to_lower (comments)) %>%
   mutate (comments = str_replace_all (comments, ",", "")) %>%
   mutate (effort = case_when(
@@ -456,13 +456,13 @@ pfts <- pfts %>%
     str_detect (comments, "maximal effort") |
     str_detect (comments, "repeatable effort") ~ 1)
   ) %>%
-  mutate (effort = as.factor (effort)) %>% 
+  mutate (effort = as.factor (effort)) %>%
   mutate (cough = case_when (
     cough == 2 | # productive
     cough == 3 ~ 1, # non-productive
     cough == 4 ~ 0) # no cough
   ) %>%
-  mutate (cough = as.factor (cough)) %>% 
+  mutate (cough = as.factor (cough)) %>%
   mutate (dyspnea = case_when (
     dyspnea == 3 | # on hills and stairs
     dyspnea == 4 | # walking more than 100 yards
@@ -470,19 +470,19 @@ pfts <- pfts %>%
     dyspnea == 6 ~ 1, # after any exertion
     dyspnea == 2 | # after severe exertion
     dyspnea == 7 ~ 0) # no dyspnea
-  ) %>% 
-  mutate (dyspnea = as.factor (dyspnea)) %>% 
+  ) %>%
+  mutate (dyspnea = as.factor (dyspnea)) %>%
   mutate (wheeze = case_when (
     wheeze == 2 | # rare
     wheeze == 3 | # frequent
     wheeze == 4 ~ 1, # constant
     wheeze == 5 ~ 0) # no wheeze
   ) %>%
-  mutate (wheeze = as.factor (wheeze)) %>% 
+  mutate (wheeze = as.factor (wheeze)) %>%
   arrange (date) %>%
-  arrange (mrn) %>% 
+  arrange (mrn) %>%
   rowid_to_column ("test")
- 
+
 ################################################################################
 ## Label with Respiratory Diseases
 ################################################################################
@@ -887,7 +887,7 @@ map <- map %>%
     ph
   )
 
-pfts <- pfts %>% 
+pfts <- pfts %>%
   left_join (map, by = "mrn") %>%
   mutate (any = case_when (
     asthma == 1 |
@@ -901,75 +901,75 @@ pfts <- pfts %>%
     chest_wall == 0 &
     copd == 0 &
     ild == 0 &
-    neuromuscular == 0 ~ 0)    
-  ) %>% 
+    neuromuscular == 0 ~ 0)
+  ) %>%
   mutate (none = case_when (
     any == 1 ~ 0,
     any == 0 ~ 1)
-  ) %>% 
-  mutate (asthma = as.factor (asthma)) %>% 
-  mutate (bronchiectasis = as.factor (bronchiectasis)) %>% 
-  mutate (chest_wall = as.factor (chest_wall)) %>% 
-  mutate (copd = as.factor (copd)) %>% 
-  mutate (ild = as.factor (ild)) %>% 
-  mutate (neuromuscular = as.factor (neuromuscular)) %>% 
+  ) %>%
+  mutate (asthma = as.factor (asthma)) %>%
+  mutate (bronchiectasis = as.factor (bronchiectasis)) %>%
+  mutate (chest_wall = as.factor (chest_wall)) %>%
+  mutate (copd = as.factor (copd)) %>%
+  mutate (ild = as.factor (ild)) %>%
+  mutate (neuromuscular = as.factor (neuromuscular)) %>%
   mutate (none = as.factor (none))
 
 # For sensitivity analysis, add diagnoses if at least 1 ICD Code Present
 
 diagnoses <- read_parquet ("../data/diagnoses.parquet")
 
-diagnoses <- diagnoses %>% 
+diagnoses <- diagnoses %>%
   select (mrn, diagnosis = code)
 
-diagnoses_asthma <- diagnoses %>% 
-  filter (diagnosis %in% icd_asthma) %>% 
-  select (mrn) %>% 
-  distinct () %>% 
+diagnoses_asthma <- diagnoses %>%
+  filter (diagnosis %in% icd_asthma) %>%
+  select (mrn) %>%
+  distinct () %>%
   mutate (asthma_icd = 1)
 
-diagnoses_bronchiectasis <- diagnoses %>% 
-  filter (diagnosis %in% icd_bronchiectasis) %>% 
-  select (mrn) %>% 
-  distinct () %>% 
+diagnoses_bronchiectasis <- diagnoses %>%
+  filter (diagnosis %in% icd_bronchiectasis) %>%
+  select (mrn) %>%
+  distinct () %>%
   mutate (bronchiectasis_icd = 1)
 
-diagnoses_chest_wall <- diagnoses %>% 
-  filter (diagnosis %in% icd_chest_wall) %>% 
-  select (mrn) %>% 
-  distinct () %>% 
+diagnoses_chest_wall <- diagnoses %>%
+  filter (diagnosis %in% icd_chest_wall) %>%
+  select (mrn) %>%
+  distinct () %>%
   mutate (chest_wall_icd = 1)
 
-diagnoses_copd <- diagnoses %>% 
-  filter (diagnosis %in% icd_copd)  %>% 
-  select (mrn) %>% 
-  distinct () %>% 
+diagnoses_copd <- diagnoses %>%
+  filter (diagnosis %in% icd_copd)  %>%
+  select (mrn) %>%
+  distinct () %>%
   mutate (copd_icd = 1)
 
-diagnoses_ild <- diagnoses %>% 
-  filter (diagnosis %in% icd_ild) %>% 
-  select (mrn) %>% 
-  distinct () %>% 
+diagnoses_ild <- diagnoses %>%
+  filter (diagnosis %in% icd_ild) %>%
+  select (mrn) %>%
+  distinct () %>%
   mutate (ild_icd = 1)
 
-diagnoses_neuromuscular <- diagnoses %>% 
-  filter (diagnosis %in% icd_neuromuscular) %>% 
-  select (mrn) %>% 
-  distinct () %>% 
+diagnoses_neuromuscular <- diagnoses %>%
+  filter (diagnosis %in% icd_neuromuscular) %>%
+  select (mrn) %>%
+  distinct () %>%
   mutate (neuromuscular_icd = 1)
 
-pfts <- pfts %>% 
-  left_join (diagnoses_asthma, by = "mrn") %>% 
-  left_join (diagnoses_bronchiectasis, by = "mrn") %>% 
-  left_join (diagnoses_chest_wall, by = "mrn") %>% 
-  left_join (diagnoses_copd, by = "mrn") %>% 
-  left_join (diagnoses_ild, by = "mrn") %>% 
-  left_join (diagnoses_neuromuscular, by = "mrn") %>% 
-  mutate (asthma_icd = replace_na (asthma_icd, 0)) %>% 
-  mutate (bronchiectasis_icd = replace_na (bronchiectasis_icd, 0)) %>% 
-  mutate (chest_wall_icd = replace_na (chest_wall_icd, 0)) %>% 
-  mutate (copd_icd = replace_na (copd_icd, 0)) %>% 
-  mutate (ild_icd = replace_na (ild_icd, 0)) %>% 
+pfts <- pfts %>%
+  left_join (diagnoses_asthma, by = "mrn") %>%
+  left_join (diagnoses_bronchiectasis, by = "mrn") %>%
+  left_join (diagnoses_chest_wall, by = "mrn") %>%
+  left_join (diagnoses_copd, by = "mrn") %>%
+  left_join (diagnoses_ild, by = "mrn") %>%
+  left_join (diagnoses_neuromuscular, by = "mrn") %>%
+  mutate (asthma_icd = replace_na (asthma_icd, 0)) %>%
+  mutate (bronchiectasis_icd = replace_na (bronchiectasis_icd, 0)) %>%
+  mutate (chest_wall_icd = replace_na (chest_wall_icd, 0)) %>%
+  mutate (copd_icd = replace_na (copd_icd, 0)) %>%
+  mutate (ild_icd = replace_na (ild_icd, 0)) %>%
   mutate (neuromuscular_icd = replace_na (neuromuscular_icd, 0))
 
 ################################################################################
@@ -979,7 +979,7 @@ pfts <- pfts %>%
 mortality <- read_parquet ("../data/mortality.parquet")
 
 mortality <- mortality %>%
-  rename (mrn = pat_mrn_id) %>% 
+  rename (mrn = pat_mrn_id) %>%
   filter (is.na (most_recent_encounter_date) == 0) %>%
   mutate (dead = case_when (
     is.na (death_date) == 0 ~ 1,
@@ -1002,15 +1002,15 @@ pfts <- pfts %>%
 ## Label with ED Encounters
 ################################################################################
 
-encounters <- read_parquet ("../data/encounters.parquet") %>% 
+encounters <- read_parquet ("../data/encounters.parquet") %>%
   select (pat_mrn_id, pat_enc_csn_id)
 
-ed <- read_parquet ("../data/ed.parquet") %>% 
-  left_join (encounters, by = "pat_enc_csn_id") %>% 
+ed <- read_parquet ("../data/ed.parquet") %>%
+  left_join (encounters, by = "pat_enc_csn_id") %>%
   rename (mrn = pat_mrn_id) %>%
-  rename (date_ed = adt_arrival_dttm) %>% 
+  rename (date_ed = adt_arrival_dttm) %>%
   mutate (date_ed = date (date_ed)) %>%
-  rename (reason = reason_visit_names) %>% 
+  rename (reason = reason_visit_names) %>%
   filter (
     str_detect (reason, "AIRWAY OBSTRUCTION") |
     str_detect (reason, "ASPIRATION") |
@@ -1027,18 +1027,18 @@ ed <- read_parquet ("../data/ed.parquet") %>%
     str_detect (reason, "TRACHEOSTOMY TUBE CHANGE") |
     str_detect (reason, "URI") |
     str_detect (reason, "WHEEZING")
-  ) %>% 
+  ) %>%
   select (mrn, date_ed)
 
-ed <- pfts %>% 
+ed <- pfts %>%
   left_join (ed, by = "mrn", relationship = "many-to-many") %>%
-  filter (date_ed > date) %>% 
-  group_by (test) %>% 
-  slice_min (date_ed, n = 1, with_ties = FALSE) %>% 
-  ungroup () %>% 
+  filter (date_ed > date) %>%
+  group_by (test) %>%
+  slice_min (date_ed, n = 1, with_ties = FALSE) %>%
+  ungroup () %>%
   select (test, date_ed)
-  
-pfts <- pfts %>% 
+
+pfts <- pfts %>%
   left_join (ed, by = "test")
 
 ################################################################################
@@ -1051,7 +1051,7 @@ imaging <- imaging %>%
   mutate (modality = case_when (
     str_detect (description, "CT CHEST") ~ "ct")
   ) %>%
-  filter (modality == "ct") %>% 
+  filter (modality == "ct") %>%
   select (
     mrn,
     imaging_date = order_time,
@@ -1069,20 +1069,20 @@ interpretations <- bind_rows (
 ) %>%
 arrange (mrn, order_proc_id, section, line) %>%
 group_by (mrn, order_proc_id) %>%
-summarise (interpretation = paste (text, collapse = " "), .groups = "drop") %>% 
+summarise (interpretation = paste (text, collapse = " "), .groups = "drop") %>%
 select (order = order_proc_id, interpretation)
 
 interpretations <- imaging %>%
-  left_join (interpretations, by = "order") %>% 
+  left_join (interpretations, by = "order") %>%
   filter (is.na (interpretation) == 0) %>%
-  mutate (interpretation = str_squish (interpretation)) %>% 
+  mutate (interpretation = str_squish (interpretation)) %>%
   mutate (interpretation = tolower (interpretation)) %>%
   mutate (emphysema = map_dbl (interpretation, ~get_finding (.x, expression_emphysema))) %>%
   mutate (honeycombing = map_dbl (interpretation, ~get_finding (.x, expression_honeycombing))) %>%
-  mutate (reticulation = map_dbl (interpretation, ~get_finding (.x, expression_reticulation))) %>%  
-  mutate (thickening = map_dbl (interpretation, ~get_finding (.x, expression_thickening))) %>% 
+  mutate (reticulation = map_dbl (interpretation, ~get_finding (.x, expression_reticulation))) %>%
+  mutate (thickening = map_dbl (interpretation, ~get_finding (.x, expression_thickening))) %>%
   mutate (traction = map_dbl (interpretation, ~get_finding (.x, expression_traction))) %>%
-  group_by (mrn) %>% 
+  group_by (mrn) %>%
   summarize (
     across (
       c( emphysema, honeycombing, reticulation, thickening, traction),
@@ -1091,10 +1091,8 @@ interpretations <- imaging %>%
     .groups = "drop"
   )
 
-pfts <- pfts %>% 
+pfts <- pfts %>%
   left_join (interpretations, by = "mrn")
-
-write_csv (pfts, "../data/pfts.csv")
 
 ################################################################################
 ## Label with Provider Specialty
@@ -1103,37 +1101,37 @@ write_csv (pfts, "../data/pfts.csv")
 procedures <- read_parquet ("../data/procedures.parquet")
 providers <- read_parquet ("../data/providers.parquet")
 
-procedures <- procedures %>% 
+procedures <- procedures %>%
   select (
     mrn = pat_mrn_id,
     procedure_date = order_time,
     provider = ord_creatr_user_id_did,
     description
-  ) %>% 
+  ) %>%
   filter (
     description == "FLOW VOLUME LOOP" |
     description == "PLETHYSMOGRAPHY LUNG VOLUMES W/WO AIRWAY RESIST" |
     description == "PULMONARY FUNCTION TEST" |
     description == "PULMONARY FUNCTION TESTING" |
-    description == "SPIROMETRY" |      
+    description == "SPIROMETRY" |
     description == "SPIROMETRY (OFFICE)" |
     description == "SPIROMETRY PRE/POST BRONCHODILATOR (OFFICE)"
-  ) %>% 
+  ) %>%
   distinct ()
 
 providers <- providers %>%
   filter (
     provider_type == "Physician"
-  ) %>% 
+  ) %>%
   select (
     provider = visit_user_id_did,
     specialty = team_or_specialty
   ) %>%
   distinct ()
 
-procedures <- procedures %>% 
-  left_join (providers, by = "provider") %>% 
-  select (mrn, procedure_date, specialty) %>% 
+procedures <- procedures %>%
+  left_join (providers, by = "provider") %>%
+  select (mrn, procedure_date, specialty) %>%
   distinct () %>%
   mutate (specialty = case_when (
     specialty == "Internal Medicine;Pulmonary Medicine" |
@@ -1148,11 +1146,45 @@ procedures <- procedures %>%
   ) %>%
   distinct ()
 
-pfts <- pfts %>% 
-  left_join (procedures, by = join_by (mrn, closest (date >= procedure_date))) %>% 
-  select (-procedure_date) %>% 
+pfts <- pfts %>%
+  left_join (procedures, by = join_by (mrn, closest (date >= procedure_date))) %>%
+  select (-procedure_date) %>%
   distinct () %>%
   group_by (mrn, date) %>%
   slice (1) %>%
   ungroup ()
+
+pfts <- pfts %>% 
+  arrange (mrn) %>% 
+  mutate (mrn = factor (mrn)) %>%
+  mutate (lab = factor (lab)) %>% 
+  mutate (sex = factor (sex)) %>% 
+  mutate (race = factor (race)) %>% 
+  mutate (ethnicity = factor (ethnicity)) %>%
+  mutate (source = factor (source)) %>% 
+  mutate (specialty = factor (specialty)) %>% 
+  mutate (interpretation =
+    factor (interpretation,
+      levels = c (
+        "Normal",
+        "Non-Specific",
+        "Obstructive",
+        "Restrictive with Normal Spirometry",
+        "Restrictive with Abnormal Spirometry",
+        "Mixed"
+      )
+    )
+  ) %>% 
+  mutate (interpretation_2012 =
+    factor (interpretation_2012,
+      levels = c (
+        "Normal",
+        "Non-Specific",
+        "Obstructive",
+        "Restrictive with Normal Spirometry",
+        "Restrictive with Abnormal Spirometry",
+        "Mixed"
+      )
+    )
+  ) 
 
