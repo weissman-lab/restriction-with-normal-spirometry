@@ -1,5 +1,5 @@
-# Clinical Implications of Restriction with Normal Spirometry: A Retrospective Cohort Study
-Code used in "Clinical Implications of Restriction with Normal Spirometry: A Retrospective Cohort Study" by Alexander T. Moffett,  Aparna Balasubramanian, Benjamin E. Schmid, Meredith C. McCormack, and Gary E. Weissman.
+# Clinical Significance of Restriction in Patients with Normal Spirometry: A Retrospective Cohort Study
+Code used in "Clinical Significance of Restriction in Patients with Normal Spirometry: A Retrospective Cohort Study" by Alexander T. Moffett,  Aparna Balasubramanian, Benjamin E. Schmid, Meredith C. McCormack, and Gary E. Weissman.
 
 ## Manuscript
 
